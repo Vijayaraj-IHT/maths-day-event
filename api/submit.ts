@@ -1,0 +1,72 @@
+import { TOTAL_QUESTIONS } from "../shared/constants.js";
+import { SubmitRequestSchema } from "../lib/contracts.js";
+import { scoreAttempt } from "../lib/scoring.js";
+import { errorResponse, jsonResponse, withSecurity } from "../lib/security.js";
+import { getRedisStore } from "../lib/store.js";
+import { parseCookies, verifyProgressToken } from "../lib/tokens.js";
+import { readBoundedJsonBody } from "../lib/validate.js";
+
+const MAX_SUBMIT_BYTES = 1024;
+
+export const POST = withSecurity(
+  {
+    route: "submit",
+    method: "POST",
+    rateLimitPerMin: 5,
+    requireEventOpen: true,
+  },
+  async ({ req, cfg }) => {
+    const bodyRes = await readBoundedJsonBody(req, MAX_SUBMIT_BYTES);
+    if (!bodyRes.ok) {
+      return errorResponse("invalid_request", bodyRes.status === 413 ? 413 : 400);
+    }
+
+    const parsed = SubmitRequestSchema.safeParse(bodyRes.data);
+    if (!parsed.success) {
+      return errorResponse("invalid_request", 400);
+    }
+
+    const cookies = parseCookies(req.headers.get("cookie"));
+    const rawToken = cookies["progress"];
+    if (!rawToken) {
+      return errorResponse("incomplete_attempt", 403);
+    }
+
+    const claims = await verifyProgressToken(rawToken, cfg.tokenSecret);
+    if (!claims || claims.n !== TOTAL_QUESTIONS) {
+      return errorResponse("incomplete_attempt", 403);
+    }
+
+    const store = getRedisStore(cfg.upstashRedisRestUrl, cfg.upstashRedisRestToken);
+    const unused = await store.markUsed(claims.jti);
+    if (!unused) {
+      return errorResponse("replay_detected", 403);
+    }
+
+    const record = await store.getAttempt(claims.jti);
+    if (!record || record.answers.length !== TOTAL_QUESTIONS) {
+      return errorResponse("attempt_not_found", 403);
+    }
+
+    const { score, correct } = scoreAttempt(record);
+    const submittedAt = Date.now();
+    const { name, totalMs } = parsed.data;
+
+    const { rank } = await store.commitSubmission({
+      sid: `sid:${claims.jti}`,
+      name,
+      score,
+      correct,
+      totalMs,
+      submittedAt,
+    });
+
+    return jsonResponse({
+      score,
+      correct,
+      rank,
+      submittedAt,
+      totalMs,
+    });
+  }
+);

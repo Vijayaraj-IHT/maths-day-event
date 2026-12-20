@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play — Maths Day Event</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="quiz-top">
+  <div class="wrap">
+    <a class="brand" href="index.html">MATHS CLUB <span>· MEPCO SCHLENK</span></a>
+    <div class="q-progress" id="progress"></div>
+    <div class="q-badge" id="top-badge"><b>23</b> questions · <b>140</b> pts</div>
+  </div>
+</header>
+
+<!-- START -->
+<section class="screen active" id="screen-start">
+  <div class="wrap">
+    <div class="start-card">
+      <span class="kicker">Maths Club · Mepco Schlenk Engineering College (Autonomous)</span>
+      <h2>Maths Day Event</h2>
+      <p>Brain-Teaser Edition · 23 questions · 5 sections · 140 points · each question timed.<br>Your name goes on the leaderboard exactly as you type it.</p>
+      <input type="text" id="name-input" maxlength="24" placeholder="Enter your name" autocomplete="off">
+      <div class="err" id="name-err"></div>
+      <div class="hint">Individual attempt · first submission counts · ties go to the earlier finisher.</div>
+      <div class="mt-12">
+        <button class="btn" id="start-btn">🚀 Start the Quiz</button>
+      </div>
+      <div class="hint mt-1"><a href="index.html">← Back to event info</a> · <a href="#board" id="start-board-link">🏆 View leaderboard</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTION -->
+<section class="screen" id="screen-question">
+  <div class="wrap q-stage">
+    <div class="timer-row">
+      <div class="timer" id="timer"><i id="timer-bar"></i></div>
+      <span class="timer-sec" id="timer-sec">45s</span>
+    </div>
+    <div class="q-head">
+      <span class="q-points" id="q-points">+6 pts</span>
+      <span class="q-sec" id="q-sec">Section A · Visual Teasers</span>
+      <span class="streak-pill is-hidden" id="q-streak"></span>
+      <span class="q-sec ml-auto" id="q-count">1 / 23</span>
+    </div>
+    <div class="q-img-wrap" id="q-img-wrap"><img id="q-img" alt="Question diagram" title="Click to enlarge diagram"></div>
+    <div class="q-text" id="q-text"></div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="numeric-box is-hidden" id="numeric-box">
+      <input type="number" id="num-input" placeholder="Type your answer" inputmode="numeric">
+      <div class="numeric-row">
+        <button class="btn flex-1" id="num-submit">Submit answer</button>
+      </div>
+      <div class="hint">Enter the exact number — no units needed.</div>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <div class="verdict" id="fb-verdict"></div>
+      <div class="fb-text" id="fb-text"></div>
+      <button class="btn" id="next-btn">Next question →</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen" id="screen-results">
+  <div class="wrap results">
+    <div class="score-ring" id="score-ring"><b id="r-score">0</b><span>out of 140</span></div>
+    <h2 id="r-title">Nice run!</h2>
+    <p class="hint" id="r-sub"></p>
+    <div class="stats">
+      <div class="stat"><b id="r-correct">0/23</b><span>Correct</span></div>
+      <div class="stat"><b id="r-time">0:00</b><span>Total time</span></div>
+      <div class="stat"><b id="r-acc">0%</b><span>Accuracy</span></div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="#board" id="to-board-btn">🏆 Leaderboard</a>
+      <button class="btn ghost" id="copy-res-btn">📋 Copy Result</button>
+      <button class="btn ghost" id="again-btn">↻ Play again</button>
+      <a class="btn ghost" href="index.html">Home</a>
+    </div>
+    <div class="hint mt-12" id="r-status">Official score verified by the server.</div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="screen" id="screen-board">
+  <div class="wrap results max-w-720">
+    <h2>🏆 Leaderboard</h2>
+    <p class="hint mb-12">Top 10 · score first, earlier finish wins ties</p>
+    <table class="lb">
+      <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Time</th></tr></thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+    <div class="cta mt-15">
+      <button class="btn ghost" id="board-back-btn">← Back</button>
+      <a class="btn ghost" href="index.html">Home</a>
+    </div>
+  </div>
+</section>
+
+<div class="img-modal is-hidden" id="img-modal" role="dialog" aria-modal="true" aria-label="Enlarged question diagram">
+  <img id="img-modal-pic" alt="Enlarged diagram">
+  <span class="img-modal-hint">Click anywhere or press Esc to close</span>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/sanitize.js"></script>
+<script src="js/api.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>
