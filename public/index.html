@@ -3,82 +3,268 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maths Day Event — Brain-Teaser Edition | 22 Dec 2026</title>
-<meta name="description" content="Maths Club · Mepco Schlenk Engineering College (Autonomous) presents Maths Day Event — 23 brain-teasers, 12 diagram questions. National Mathematics Day window Tue 22 Dec 2026, 10 AM–8 PM IST.">
-<link rel="stylesheet" href="css/style.css">
+<title>Maths Day — Brain-Teaser Edition | Maths Club, Mepco Schlenk</title>
+<meta name="description" content="Maths Club, Mepco Schlenk Engineering College (Autonomous) presents Maths Day — Brain-Teaser Edition. 23 hand-crafted brain-teasers with diagrams. 22 Dec 2026, 10 AM–8 PM IST.">
+<link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap">
-    <div class="brand-wrap">
-      <span class="nav-logos">
-        <img class="nav-logo" src="images/mepco-logo.jpg" alt="Mepco Schlenk Engineering College logo">
-        <img class="nav-logo" src="images/maths-club-logo.jpg" alt="Maths Club MSEC logo">
-      </span>
-      <div class="brand">MATHS CLUB <span>· MEPCO SCHLENK</span></div>
-    </div>
-    <a class="btn small ghost" href="register.html">Register →</a>
+<header class="hero-section">
+  <!-- Floating glassmorphism mathematical orbs & sparkles -->
+  <div class="orbs-layer" aria-hidden="true">
+    <div class="orb orb-pi"><span class="orb-sym">π</span></div>
+    <div class="orb orb-sigma-sm"><span class="orb-sym">Σ</span></div>
+    <div class="orb orb-sigma-lg"><span class="orb-sym">Σ</span></div>
+    <div class="orb orb-root"><span class="orb-sym">√x+y²</span></div>
+    <div class="orb orb-inf"><span class="orb-sym">∞</span></div>
+    <span class="sparkle sp-1"></span>
+    <span class="sparkle sp-2"></span>
+    <span class="sparkle sp-3"></span>
+    <span class="sparkle sp-4"></span>
+    <span class="sparkle sp-5"></span>
   </div>
+
+  <!-- Tilted white paper geometric brain-teaser card (right edge) -->
+  <aside class="paper-card" aria-hidden="true">
+    <svg class="paper-svg" viewBox="0 0 220 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="18" y="18" width="108" height="108" stroke="#161124" stroke-width="2.2"/>
+      <rect x="74" y="48" width="120" height="84" stroke="#161124" stroke-width="2.2"/>
+      <path d="M36 146 A 54 54 0 0 1 144 146" stroke="#161124" stroke-width="2.2"/>
+      <line x1="18" y1="18" x2="126" y2="126" stroke="#161124" stroke-width="1.8"/>
+      <line x1="126" y1="18" x2="18" y2="126" stroke="#161124" stroke-width="1.8"/>
+      <circle cx="90" cy="90" r="24" stroke="#161124" stroke-width="1.8" stroke-dasharray="4 4"/>
+    </svg>
+    <div class="paper-caption">Brain Teaser Puzzle</div>
+  </aside>
+
+  <div class="wrap">
+    <!-- Top-left logo lockup + college/club crests -->
+    <nav class="hero-nav" aria-label="Primary header">
+      <div class="logo-lockup">
+        <span class="oval-emblem" aria-hidden="true">M</span>
+        <div class="lockup-text">
+          <span class="lockup-title">MEPCO SCHLENK</span>
+          <span class="lockup-sub">MEPCO SCHLENK ENGINEERING COLLEGE</span>
+          <span class="lockup-club">MATHS CLUB</span>
+        </div>
+      </div>
+      <div class="nav-crests">
+        <img class="nav-crest" src="images/mepco-logo.jpg" alt="Mepco Schlenk Engineering College crest">
+        <img class="nav-crest" src="images/maths-club-logo.jpg" alt="Maths Club MSEC crest">
+      </div>
+    </nav>
+
+    <!-- Center Hero Content -->
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span>Maths Day</span>
+        <span>Brain-Teaser Edition</span>
+      </h1>
+      <p class="hero-sub">23 hand-crafted brain-teasers with diagrams — tricky-but-fair, each solvable in under a minute. Built for engineering students.</p>
+
+      <div class="hero-actions">
+        <a class="pill-btn" href="register.html">Register &amp; Get Code</a>
+        <a class="pill-btn offset-right" href="quiz.html">Play with Access Code</a>
+      </div>
+
+      <div class="cd-wrap">
+        <div class="status-pill" id="cd-status">Checking event window…</div>
+        <div class="cd-grid" id="countdown">
+          <div class="cd-col">
+            <span>Days</span>
+            <div class="cd-tile"><b id="cd-d">–</b></div>
+          </div>
+          <div class="cd-col">
+            <span>Hours</span>
+            <div class="cd-tile"><b id="cd-h">–</b></div>
+          </div>
+          <div class="cd-col">
+            <span>Mins</span>
+            <div class="cd-tile"><b id="cd-m">–</b></div>
+          </div>
+          <div class="cd-col">
+            <span>Secs</span>
+            <div class="cd-tile"><b id="cd-s">–</b></div>
+          </div>
+        </div>
+        <div class="cd-caption" id="cd-label">Loading event window…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-diagonal" aria-hidden="true"></div>
 </header>
 
 <main>
-<section class="hero wrap">
-  <div class="hero-logos">
-    <img class="hero-logo" src="images/mepco-logo.jpg" alt="Mepco Schlenk Engineering College emblem">
-    <img class="hero-logo" src="images/maths-club-logo.jpg" alt="Maths Club MSEC emblem">
-  </div>
-  <span class="kicker">Maths Club · Mepco Schlenk Engineering College (Autonomous)</span>
-  <h1>Maths Day <em>Event</em><br>Brain-Teaser Edition</h1>
-  <p class="sub">23 hand-crafted brain-teasers with diagrams — tricky-but-fair, each solvable in under a minute. Built for engineering students.</p>
-
-  <div class="status-pill" id="cd-status">Checking event window…</div>
-
-  <div class="countdown" id="countdown">
-    <div class="cd-cell"><b id="cd-d">–</b><span>Days</span></div>
-    <div class="cd-cell"><b id="cd-h">–</b><span>Hours</span></div>
-    <div class="cd-cell"><b id="cd-m">–</b><span>Mins</span></div>
-    <div class="cd-cell"><b id="cd-s">–</b><span>Secs</span></div>
-  </div>
-  <div class="cd-label" id="cd-label">Loading event window…</div>
-
-  <div class="cta">
-    <a class="btn" href="register.html">📝 Register &amp; Get Code</a>
-    <a class="btn ghost" href="quiz.html">🚀 Play with Access Code</a>
-  </div>
-</section>
-
-<div class="wrap">
-
-  <div class="cards">
-    <div class="card"><div class="ico">📅</div><h2>Maths Day</h2><p>Tue, 22 Dec 2026</p></div>
-    <div class="card"><div class="ico">⏰</div><h2>Drop-in window</h2><p>10:00 AM – 8:00 PM IST</p></div>
-    <div class="card"><div class="ico">🔑</div><h2>Access</h2><p>Roll No + 8-char code</p></div>
-    <div class="card"><div class="ico">🎯</div><h2>Format</h2><p>23 questions · 12 diagrams</p></div>
-  </div>
-
-  <h2 class="section-title" id="how">How it works <small>Three quick steps — register, get your one-time code, and play.</small></h2>
-  <div class="steps">
-    <div class="step"><b class="tag">Step 1</b><h3>Register once</h3><p>Submit your details and roll number to receive your 8-character one-time access code.</p></div>
-    <div class="step"><b class="tag">Step 2</b><h3>Beat the clock</h3><p>Each question has a 30–60s timer. Play solo without calculators — unanswered questions score zero.</p></div>
-    <div class="step"><b class="tag">Step 3</b><h3>Recorded privately</h3><p>Your score is recorded automatically against your roll number. Answers and marks are kept private.</p></div>
-  </div>
-
-  <section class="tribute-card" aria-label="Tribute to Mathematicians">
-    <div class="tribute-motif" aria-hidden="true">∑ · π · ∞</div>
-    <h2>In Gratitude · National Mathematics Day</h2>
-    <p>With heartfelt thanks to all mathematicians whose lifelong dedication and research<br>illuminated the patterns, proofs, and beauty of mathematics for generations to come.</p>
+  <!-- 2. Event Info Cards -->
+  <section class="section reveal">
+    <div class="wrap">
+      <span class="sec-kicker">Event Details</span>
+      <h2 class="sec-heading">National Mathematics Day 2026</h2>
+      <p class="sec-sub">Drop in anytime during the 10-hour window with your unique roll number and one-time access code.</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Date</h3>
+          <p>Tue, 22 Dec 2026</p>
+          <small>National Mathematics Day</small>
+        </div>
+        <div class="info-card">
+          <h3>Drop-in Window</h3>
+          <p>10:00 AM – 8:00 PM IST</p>
+          <small>Play solo at your own pace</small>
+        </div>
+        <div class="info-card">
+          <h3>Access</h3>
+          <p>Roll No + 8-char code</p>
+          <small>One-time code per student</small>
+        </div>
+        <div class="info-card">
+          <h3>Format</h3>
+          <p>23 questions · 12 diagrams</p>
+          <small>Under a minute per teaser</small>
+        </div>
+      </div>
+    </div>
   </section>
 
-</div>
+  <!-- 3. How It Works -->
+  <section class="section alt reveal" id="how">
+    <div class="wrap">
+      <span class="sec-kicker">How It Works</span>
+      <h2 class="sec-heading">Three Steps to Compete</h2>
+      <p class="sec-sub">Simple registration, timed problem-solving, and private official evaluation.</p>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <h3>Register once</h3>
+          <p>Submit your details and unique roll number on the registration page to receive your 8-character one-time access code.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <h3>Beat the clock</h3>
+          <p>Each question has a 30–60s timer. Solve without calculators — unanswered questions score zero.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <h3>Recorded privately</h3>
+          <p>Your responses are graded server-side and recorded privately against your roll number for official evaluation.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Inside the Quiz + Interactive Teaser -->
+  <section class="section reveal">
+    <div class="wrap">
+      <span class="sec-kicker">Inside the Quiz</span>
+      <h2 class="sec-heading">Five Rounds of Pure Intuition</h2>
+      <p class="sec-sub">No lengthy formulas — every question rewards sharp observation and clean logic.</p>
+      <div class="quiz-split">
+        <div class="cat-list">
+          <div class="cat-item"><strong>A · Visual Teasers</strong><span>6 diagram puzzles · 45s each</span></div>
+          <div class="cat-item"><strong>B · Graph Tricks</strong><span>4 curve &amp; slope traps · 30s each</span></div>
+          <div class="cat-item"><strong>C · Number Teasers</strong><span>6 arithmetic &amp; T/F · 30s each</span></div>
+          <div class="cat-item"><strong>D · Riddle Round</strong><span>6 logic &amp; word puzzles · 45s each</span></div>
+          <div class="cat-item"><strong>E · Grand Bonus</strong><span>1 chessboard challenge · 60s</span></div>
+        </div>
+
+        <div class="teaser-box">
+          <h3>Warm-Up Teaser</h3>
+          <p>Try this quick sequence before you enter the arena. What number replaces the question mark?</p>
+          <div class="teaser-seq">1, 1, 2, 3, 5, 8, ?</div>
+          <div class="teaser-row">
+            <input class="teaser-input" id="teaser-input" type="number" placeholder="Your answer" aria-label="Warm-up sequence answer">
+            <button class="teaser-check" id="teaser-check" type="button">Check</button>
+          </div>
+          <div class="teaser-msg" id="teaser-msg" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. In Gratitude (1729 watermark) -->
+  <section class="tribute-section reveal" aria-label="In Gratitude">
+    <div class="watermark-1729" aria-hidden="true">1729</div>
+    <div class="wrap">
+      <span class="sec-kicker">In Gratitude · 22 December</span>
+      <h2 class="sec-heading">Honoring Srinivasa Ramanujan &amp; All Mathematicians</h2>
+      <p class="tribute-body">Celebrated on Srinivasa Ramanujan's birthday, National Mathematics Day honors every mathematician whose lifelong dedication, curiosity, and research illuminated the patterns, proofs, and quiet beauty of mathematics for generations of engineers and thinkers.</p>
+    </div>
+  </section>
+
+  <!-- 6. FAQ Accordion -->
+  <section class="section reveal" id="faq">
+    <div class="wrap">
+      <span class="sec-kicker">FAQ</span>
+      <h2 class="sec-heading">Frequently Asked Questions</h2>
+      <p class="sec-sub">Everything you need to know before starting your attempt.</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-1">
+            <span>Who can participate in the quiz?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" id="faq-1" hidden>All Mepco Schlenk Engineering College students across Years I–IV and Sections A, B, and C can register once using their valid college roll number.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-2">
+            <span>How does the 8-character access code work?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" id="faq-2" hidden>When you register and choose "Yes" for quiz attendance, you receive a unique 8-character code paired with your roll number. It is valid for a single attempt only.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-3">
+            <span>Are calculators or external tools allowed?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" id="faq-3" hidden>No. All 23 brain-teasers are designed for mental math, visual reasoning, and intuition without calculators or search tools.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-4">
+            <span>What happens when a question timer runs out?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" id="faq-4" hidden>Each question has a 30s, 45s, or 60s timer. If time expires before you submit, the question is recorded as unanswered (0 points) and you move to the next one.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-5">
+            <span>Will I see my score or correct answers immediately?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" id="faq-5" hidden>No. Correct answers and individual marks are kept private and recorded directly in the official Maths Club tracking sheet for coordinator evaluation.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false" aria-controls="faq-6">
+            <span>When is the quiz open?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" id="faq-6" hidden>The official National Mathematics Day drop-in window is Tuesday, 22 December 2026 from 10:00 AM to 8:00 PM IST.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Final CTA -->
+  <section class="final-cta reveal">
+    <div class="wrap">
+      <span class="sec-kicker">Ready?</span>
+      <h2 class="sec-heading">Claim Your Code &amp; Enter the Arena</h2>
+      <p class="sec-sub">Register in under 30 seconds or jump straight in if you already have your 8-character code.</p>
+      <div class="cta-row">
+        <a class="pill-btn" href="register.html">Register &amp; Get Code</a>
+        <a class="pill-btn dark-outline" href="quiz.html">Play with Access Code</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="footer">
-  Maths Club · Mepco Schlenk Engineering College (Autonomous) · National Mathematics Day: Tue, 22 Dec 2026
+<footer class="site-footer">
+  <div class="wrap">Maths Club · Mepco Schlenk Engineering College (Autonomous)</div>
 </footer>
 
 <script src="js/config.js"></script>
 <script src="js/countdown.js"></script>
-
+<script src="js/landing.js"></script>
 </body>
 </html>
