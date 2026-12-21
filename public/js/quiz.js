@@ -21,6 +21,7 @@
   var CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 
   var state = null;
+  var pendingRetry = null;
 
   function show(id) {
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
@@ -102,6 +103,7 @@
         ms: 0,
         qStart: 0,
         locked: false,
+        finished: false,
         timerId: null,
         recorded: []
       };
@@ -239,6 +241,7 @@
   async function sendCheckAndShow(q, payload, timedOut) {
     var btn = $("#next-btn");
     btn.disabled = true;
+    pendingRetry = null;
     try {
       await API.checkAnswer(q.id, payload);
       state.recorded[state.idx] = true;
@@ -254,11 +257,16 @@
       var fbErr = $("#feedback");
       fbErr.className = "feedback show bad";
       $("#fb-verdict").textContent = "⚠️ Could not record answer";
-      $("#fb-text").textContent = err && err.code === "rate_limited"
-        ? "Server is busy — click Retry in a moment to save your answer."
-        : "Connection issue while saving your response. Click Retry to save before continuing.";
+      if (err && err.code === "offline") {
+        $("#fb-text").textContent = "You appear to be offline — reconnect to the internet and it will retry automatically (or click Retry).";
+      } else if (err && err.code === "rate_limited") {
+        $("#fb-text").textContent = "Server is busy — click Retry in a moment to save your answer.";
+      } else {
+        $("#fb-text").textContent = "Connection issue while saving your response. Click Retry to save before continuing.";
+      }
+      pendingRetry = function () { sendCheckAndShow(q, payload, timedOut); };
       btn.textContent = "Retry saving answer ↻";
-      btn.onclick = function () { sendCheckAndShow(q, payload, timedOut); };
+      btn.onclick = pendingRetry;
     } finally {
       btn.disabled = false;
     }
@@ -296,6 +304,7 @@
 
   async function submitFinalAttempt() {
     var retryBtn = $("#retry-submit-btn");
+    pendingRetry = null;
     if (retryBtn) {
       retryBtn.classList.add("is-hidden");
       retryBtn.disabled = true;
@@ -304,19 +313,24 @@
 
     try {
       await API.submitQuiz(Math.round(state.ms));
+      state.finished = true;
       $("#r-status").textContent = "Submission recorded in the official sheet. Individual marks are kept private.";
     } catch (err) {
       var msg = "Could not confirm submission with server.";
       var canRetry = true;
-      if (err && err.code === "event_closed") {
+      if (err && err.code === "offline") {
+        msg = "You appear to be offline — reconnect to the internet and click Retry Submission.";
+      } else if (err && err.code === "event_closed") {
         msg = "Event window is closed — submission could not be recorded.";
         canRetry = false;
       } else if (err && err.code === "replay_detected") {
-        msg = "This attempt was already submitted.";
+        state.finished = true;
+        msg = "Submission already recorded in the official sheet. Individual marks are kept private.";
         canRetry = false;
       }
       $("#r-status").textContent = msg;
       if (canRetry && retryBtn) {
+        pendingRetry = submitFinalAttempt;
         retryBtn.classList.remove("is-hidden");
         retryBtn.disabled = false;
       }
@@ -404,6 +418,21 @@
   if ((params.get("roll") || params.get("code")) && window.history && window.history.replaceState) {
     window.history.replaceState(null, "", window.location.pathname);
   }
+
+  window.addEventListener("online", function () {
+    if (typeof pendingRetry === "function") {
+      var fn = pendingRetry;
+      pendingRetry = null;
+      fn();
+    }
+  });
+
+  window.addEventListener("beforeunload", function (e) {
+    if (state && !state.finished) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
 
   buildProgress(CFG.TOTAL_QUESTIONS);
 })();

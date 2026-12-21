@@ -17,22 +17,27 @@ async function postToSheets(
   if (!cfg.sheetsWebhookUrl) {
     return false;
   }
-  try {
-    const res = await fetch(cfg.sheetsWebhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ secret: cfg.sheetsSecret || "", ...payload }),
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) {
-      console.warn(`[sheets] webhook returned HTTP ${res.status}`);
-      return false;
+  const body = JSON.stringify({ secret: cfg.sheetsSecret || "", ...payload });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(cfg.sheetsWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        return true;
+      }
+      console.warn(`[sheets] webhook returned HTTP ${res.status} (attempt ${attempt + 1})`);
+      if (res.status < 500) {
+        return false;
+      }
+    } catch (err) {
+      console.warn(`[sheets] webhook sync failed (attempt ${attempt + 1})`, err);
     }
-    return true;
-  } catch (err) {
-    console.warn("[sheets] webhook sync failed", err);
-    return false;
   }
+  return false;
 }
 
 export async function syncRegistrationToSheet(

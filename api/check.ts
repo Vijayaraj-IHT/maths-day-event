@@ -48,7 +48,30 @@ export const POST = withSecurity(
 
     const store = getRedisStore(cfg.upstashRedisRestUrl, cfg.upstashRedisRestToken);
     const record = await store.getAttempt(claims.jti);
-    if (!record || record.answers.length !== question.idx) {
+    if (!record) {
+      return errorResponse("attempt_not_found", 403);
+    }
+
+    // Idempotent recovery: if the previous /api/check succeeded on the server
+    // but the response/cookie was lost in transit, re-issue the next cookie
+    // without overwriting the already-recorded answer.
+    if (
+      record.answers.length === question.idx + 1 &&
+      record.answers[question.idx]?.qid === qid
+    ) {
+      const recoveredToken = await issueProgressToken(
+        { jti: record.jti, n: question.idx + 1 },
+        cfg.tokenSecret
+      );
+      const isSecureRecovered = (req.headers.get("x-forwarded-proto") || "https") === "https";
+      return jsonResponse(
+        { recorded: true },
+        200,
+        { "Set-Cookie": serializeProgressCookie(recoveredToken, isSecureRecovered) }
+      );
+    }
+
+    if (record.answers.length !== question.idx) {
       return errorResponse("attempt_not_found", 403);
     }
 
