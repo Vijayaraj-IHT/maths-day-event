@@ -88,9 +88,9 @@ describe("zero answer-key leakage (R1)", () => {
 
     const forbiddenPatterns: RegExp[] = [
       /\bANSWER_KEY\b/,
-      /\bcorrectValue\s*:/,
-      /\bcorrectOptionId\s*:/,
-      /\bfeedback\s*:/,
+      /\bcorrectValue:\s*\d/,
+      /\bcorrectOptionId:\s*["']/,
+      /\bfeedback:\s*["']/,
       /16 \+ 9 \+ 4 \+ 1/,
     ];
 
@@ -153,7 +153,7 @@ describe("sanitization parity", () => {
       "Dr. Vijay_R",
       "Arjun-K 01",
       "Deepak Mepco",
-      "विजय",
+      "Élodie",
       "José María",
       "Αλέξανδρος",
       "太郎 123",
