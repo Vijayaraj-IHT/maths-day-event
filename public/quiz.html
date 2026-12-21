@@ -3,106 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Play — Maths Day Event</title>
-<link rel="stylesheet" href="css/style.css">
+<title>Play Quiz — Maths Day Brain-Teaser Edition | Maths Club, Mepco Schlenk</title>
+<link rel="stylesheet" href="css/quiz.css">
 </head>
 <body>
 
-<header class="quiz-top">
-  <div class="wrap">
-    <a class="brand brand-wrap" href="index.html">
-      <span class="nav-logos">
-        <img class="nav-logo" src="images/mepco-logo.jpg" alt="Mepco Schlenk Engineering College logo">
-        <img class="nav-logo" src="images/maths-club-logo.jpg" alt="Maths Club MSEC logo">
+<div class="orbs-layer" aria-hidden="true">
+  <div class="orb orb-pi"><span class="orb-sym">π</span></div>
+  <div class="orb orb-sigma"><span class="orb-sym">Σ</span></div>
+  <div class="orb orb-inf"><span class="orb-sym">∞</span></div>
+  <span class="sparkle sp-1"></span>
+  <span class="sparkle sp-2"></span>
+  <span class="sparkle sp-3"></span>
+</div>
+
+<header class="quiz-header">
+  <div class="wrap header-row">
+    <a class="logo-lockup" href="index.html">
+      <span class="oval-emblem" aria-hidden="true">M</span>
+      <span class="lockup-text">
+        <span class="lockup-title">MEPCO SCHLENK</span>
+        <span class="lockup-sub">MEPCO SCHLENK ENGINEERING COLLEGE</span>
       </span>
-      <span>MATHS CLUB <span>· MEPCO SCHLENK</span></span>
     </a>
-    <div class="q-progress is-hidden" id="progress"></div>
-    <div class="q-badge" id="top-badge"><b>23</b> questions</div>
+    <span class="play-pill">Maths Club · Play</span>
   </div>
 </header>
 
 <main>
-<!-- START -->
-<section class="screen active" id="screen-start">
-  <div class="wrap">
-    <div class="start-card reg-card">
-      <div class="reg-head">
-        <span class="kicker">Maths Club · Mepco Schlenk Engineering College (Autonomous)</span>
-        <h1>Maths Day Event</h1>
-        <p>Enter your Roll Number and your 8-character one-time access code to begin. Correct answers and individual marks are kept private.</p>
-      </div>
-      <div class="form-stack">
+  <!-- SCREEN 1: ACCESS GATE -->
+  <section class="screen active" id="screen-start">
+    <div class="wrap gate-wrap">
+      <span class="eyebrow-pill">Maths Day Event · Brain-Teaser Edition</span>
+      <h1 class="gate-title">Ready to play?</h1>
+      <p class="gate-sub">Enter your Roll Number and your 8-character one-time access code to begin. Correct answers and individual marks are kept private.</p>
+
+      <div class="glass-card">
         <div class="field">
           <label for="roll-input">Roll Number</label>
           <input type="text" id="roll-input" maxlength="20" placeholder="e.g. 24CSE042" autocomplete="off">
         </div>
         <div class="field">
           <label for="code-input">8-Character Access Code</label>
-          <input type="text" id="code-input" maxlength="8" placeholder="e.g. A7K9P2QX" autocomplete="off">
+          <input class="code-input" type="text" id="code-input" maxlength="8" placeholder="A7K9P2QX" autocomplete="off">
+          <div class="field-helper">One-time access code · answers and marks are not revealed.</div>
+        </div>
+        <div class="inline-err" id="name-err" role="alert" aria-live="polite"></div>
+        <button class="lav-btn full" id="start-btn" type="button">Begin Quiz →</button>
+        <div class="gate-links">
+          <a href="register.html">Need a code? Register here</a>
+          <span aria-hidden="true">·</span>
+          <a href="index.html">← Back to event info</a>
         </div>
       </div>
-      <div class="err" id="name-err" role="alert" aria-live="polite"></div>
-      <div class="hint">One-time access code · answers and marks are not revealed.</div>
-      <div class="mt-12">
-        <button class="btn" id="start-btn">🚀 Start the Quiz</button>
-      </div>
-      <div class="hint mt-1 auth-links"><a href="register.html">Need a code? Register here</a><span class="sep" aria-hidden="true">·</span><a href="index.html">← Back to event info</a></div>
-    </div>
-  </div>
-</section>
 
-<!-- QUESTION -->
-<section class="screen" id="screen-question">
-  <div class="wrap q-stage">
-    <div class="timer-row">
-      <div class="timer" id="timer"><i id="timer-bar"></i></div>
-      <span class="timer-sec" id="timer-sec">45s</span>
-    </div>
-    <div class="q-head">
-      <span class="q-points" id="q-sec">Section A · Visual Teasers</span>
-      <span class="q-sec ml-auto" id="q-count">1 / 23</span>
-    </div>
-    <div class="q-img-wrap" id="q-img-wrap"><img id="q-img" alt="Question diagram" title="Click to enlarge diagram"></div>
-    <div class="q-text" id="q-text"></div>
-
-    <div class="answers" id="answers"></div>
-
-    <div class="numeric-box is-hidden" id="numeric-box">
-      <input type="number" id="num-input" placeholder="Type your answer" inputmode="numeric">
-      <div class="numeric-row">
-        <button class="btn flex-1" id="num-submit">Submit answer</button>
-      </div>
-      <div class="hint">Enter the exact number — no units needed.</div>
-    </div>
-
-    <div class="feedback" id="feedback">
-      <div class="verdict" id="fb-verdict"></div>
-      <div class="fb-text" id="fb-text"></div>
-      <button class="btn" id="next-btn">Next question →</button>
-    </div>
-  </div>
-</section>
-
-<!-- RESULTS (BLIND: NO MARKS OR ANSWERS SHOWN) -->
-<section class="screen" id="screen-results">
-  <div class="wrap results">
-    <div class="start-card">
-      <span class="kicker">Attempt Complete</span>
-      <h2 id="r-title">Thank you for participating!</h2>
-      <p id="r-sub">Your responses have been recorded.</p>
-      <div class="stats">
-        <div class="stat"><b id="r-answered">23/23</b><span>Completed</span></div>
-        <div class="stat"><b id="r-time">0:00</b><span>Total time</span></div>
-      </div>
-      <div class="hint mt-12" id="r-status">Submitting attempt to server…</div>
-      <div class="cta mt-15">
-        <button type="button" class="btn is-hidden" id="retry-submit-btn">Retry Submission ↻</button>
-        <a class="btn" href="index.html">Back to Home</a>
+      <div class="gate-pills" aria-label="Quiz rules">
+        <span>23 Questions</span>
+        <span>12 Diagrams</span>
+        <span>30–60s each</span>
+        <span>No calculators</span>
+        <span>Unanswered = 0</span>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- SCREEN 2: QUESTION SCREEN -->
+  <section class="screen" id="screen-question">
+    <div class="wrap q-stage">
+      <div class="q-topbar">
+        <div class="q-meta-col">
+          <div class="q-meta-row">
+            <span class="section-pill" id="q-sec">Section A · Visual Teasers</span>
+            <span class="q-counter" id="q-count">1 / 23</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="timer-ring" id="timer-ring" aria-label="Question timer">
+          <svg class="timer-svg" viewBox="0 0 74 74" aria-hidden="true">
+            <circle class="timer-bg" cx="37" cy="37" r="32"></circle>
+            <circle class="timer-arc" id="timer-arc" cx="37" cy="37" r="32" stroke-dasharray="201.06" stroke-dashoffset="0"></circle>
+          </svg>
+          <span class="timer-sec" id="timer-sec">45s</span>
+        </div>
+      </div>
+
+      <div class="q-grid" id="q-grid">
+        <div>
+          <h2 class="q-prompt" id="q-text"></h2>
+          <div class="answers-grid" id="answers"></div>
+
+          <div class="numeric-box is-hidden" id="numeric-box">
+            <input class="num-input" type="number" id="num-input" inputmode="numeric" placeholder="Enter the exact number">
+            <div class="num-helper">Enter the exact number — no units needed. Press Enter to submit.</div>
+            <button class="lav-btn" id="num-submit" type="button">Next Question →</button>
+          </div>
+
+          <div class="q-toast is-hidden" id="q-toast" role="status" aria-live="polite">
+            <span id="q-toast-text"></span>
+            <button class="toast-retry is-hidden" id="q-retry-btn" type="button">Retry ↻</button>
+          </div>
+        </div>
+
+        <figure class="diagram-card is-hidden" id="q-img-wrap">
+          <img id="q-img" alt="Question diagram" title="Click to enlarge diagram">
+          <figcaption class="diagram-caption" id="q-img-caption">Visual Teaser · Enter the exact number</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: ATTEMPT COMPLETE -->
+  <section class="screen" id="screen-results">
+    <div class="wrap results-wrap">
+      <div class="complete-orb" aria-hidden="true">π ✓</div>
+      <h1 class="results-title" id="r-title">Thank you for participating!</h1>
+      <p class="results-sub" id="r-sub">Your responses have been recorded. Correct answers and individual marks are kept private.</p>
+
+      <div class="stat-tiles">
+        <div class="stat-tile">
+          <b id="r-answered">23/23</b>
+          <span>Completed</span>
+        </div>
+        <div class="stat-tile">
+          <b id="r-time">0:00</b>
+          <span>Total time</span>
+        </div>
+      </div>
+
+      <div class="submit-status" id="r-status" role="status" aria-live="polite">
+        <span class="spinner" id="r-spinner" aria-hidden="true"></span>
+        <span id="r-status-text">Submitting attempt to server…</span>
+      </div>
+
+      <div class="results-actions">
+        <button type="button" class="lav-btn ghost is-hidden" id="retry-submit-btn">Retry Submission ↻</button>
+        <a class="lav-btn" href="index.html">Back to Home</a>
+      </div>
+    </div>
+  </section>
 </main>
 
 <div class="img-modal is-hidden" id="img-modal" role="dialog" aria-modal="true" aria-label="Enlarged question diagram">
