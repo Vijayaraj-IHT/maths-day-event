@@ -1,6 +1,9 @@
 import { MAX_TOTAL_MS, MIN_TOTAL_MS } from "../shared/constants.js";
 
 export const DISPLAY_NAME_REGEX = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,23}$/u;
+export const ROLL_NUMBER_REGEX = /^[A-Z0-9][A-Z0-9-]{3,19}$/;
+export const DEPARTMENT_REGEX = /^[\p{L}\p{N}][\p{L}\p{N} &._-]{1,39}$/u;
+export const ACCESS_CODE_REGEX = /^[A-HJ-NP-Z2-9]{8}$/;
 
 export function cleanDisplayName(raw: string): string {
   return raw
@@ -9,11 +12,34 @@ export function cleanDisplayName(raw: string): string {
     .trim();
 }
 
+export function normalizeRollNumber(raw: string): string {
+  return raw
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .toUpperCase();
+}
+
+export function normalizeAccessCode(raw: string): string {
+  return raw
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .toUpperCase();
+}
+
 export function validateDisplayName(raw: unknown): { ok: true; value: string } | { ok: false } {
   if (typeof raw !== "string") return { ok: false };
   const cleaned = cleanDisplayName(raw);
   if (cleaned.length < 2 || cleaned.length > 24) return { ok: false };
   if (!DISPLAY_NAME_REGEX.test(cleaned)) return { ok: false };
+  return { ok: true, value: cleaned };
+}
+
+export function validateRollNumber(raw: unknown): { ok: true; value: string } | { ok: false } {
+  if (typeof raw !== "string") return { ok: false };
+  const cleaned = normalizeRollNumber(raw);
+  if (!ROLL_NUMBER_REGEX.test(cleaned)) return { ok: false };
   return { ok: true, value: cleaned };
 }
 

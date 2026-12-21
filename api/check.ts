@@ -9,7 +9,6 @@ import {
   serializeProgressCookie,
   verifyProgressToken,
 } from "../lib/tokens.js";
-import type { AttemptRecord } from "../lib/types.js";
 import { readBoundedJsonBody } from "../lib/validate.js";
 
 const MAX_CHECK_BYTES = 512;
@@ -18,7 +17,7 @@ export const POST = withSecurity(
   {
     route: "check",
     method: "POST",
-    rateLimitPerMin: 10,
+    rateLimitPerMin: 30,
     requireEventOpen: true,
   },
   async ({ req, cfg }) => {
@@ -38,30 +37,19 @@ export const POST = withSecurity(
       return errorResponse("invalid_request", 400);
     }
 
-    const store = getRedisStore(cfg.upstashRedisRestUrl, cfg.upstashRedisRestToken);
-    let record: AttemptRecord;
+    const rawToken = parseCookies(req.headers.get("cookie"))["progress"];
+    if (!rawToken) {
+      return errorResponse("invalid_progress", 403);
+    }
+    const claims = await verifyProgressToken(rawToken, cfg.tokenSecret);
+    if (!claims || claims.n !== question.idx) {
+      return errorResponse("invalid_progress", 403);
+    }
 
-    if (question.idx === 0) {
-      record = {
-        jti: crypto.randomUUID(),
-        startedAt: Date.now(),
-        answers: [],
-      };
-    } else {
-      const cookies = parseCookies(req.headers.get("cookie"));
-      const rawToken = cookies["progress"];
-      if (!rawToken) {
-        return errorResponse("invalid_progress", 403);
-      }
-      const claims = await verifyProgressToken(rawToken, cfg.tokenSecret);
-      if (!claims || claims.n !== question.idx) {
-        return errorResponse("invalid_progress", 403);
-      }
-      const existing = await store.getAttempt(claims.jti);
-      if (!existing || existing.answers.length !== question.idx) {
-        return errorResponse("attempt_not_found", 403);
-      }
-      record = existing;
+    const store = getRedisStore(cfg.upstashRedisRestUrl, cfg.upstashRedisRestToken);
+    const record = await store.getAttempt(claims.jti);
+    if (!record || record.answers.length !== question.idx) {
+      return errorResponse("attempt_not_found", 403);
     }
 
     const result = evaluateAnswer(qid, answer);
@@ -76,17 +64,11 @@ export const POST = withSecurity(
       { jti: record.jti, n: question.idx + 1 },
       cfg.tokenSecret
     );
-    const proto = req.headers.get("x-forwarded-proto") || "https";
-    const isSecure = proto === "https";
+    const isSecure = (req.headers.get("x-forwarded-proto") || "https") === "https";
 
+    // Blind mode: do not reveal correctness, points, or feedback to students.
     return jsonResponse(
-      {
-        correct: result.correct,
-        points: result.points,
-        feedback: result.feedback,
-        correctOptionId: result.correctOptionId,
-        correctValue: result.correctValue,
-      },
+      { recorded: true },
       200,
       { "Set-Cookie": serializeProgressCookie(nextToken, isSecure) }
     );

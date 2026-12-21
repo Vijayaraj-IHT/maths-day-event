@@ -1,6 +1,53 @@
 import { z } from "zod";
 import { MAX_TOTAL_MS, MIN_TOTAL_MS } from "../shared/constants.js";
-import { cleanDisplayName, DISPLAY_NAME_REGEX } from "./validate.js";
+import {
+  ACCESS_CODE_REGEX,
+  cleanDisplayName,
+  DEPARTMENT_REGEX,
+  DISPLAY_NAME_REGEX,
+  normalizeAccessCode,
+  normalizeRollNumber,
+  ROLL_NUMBER_REGEX,
+} from "./validate.js";
+
+export const RegisterRequestSchema = z.object({
+  name: z
+    .string()
+    .transform((s) => cleanDisplayName(s))
+    .refine((s) => s.length >= 2 && s.length <= 24 && DISPLAY_NAME_REGEX.test(s), {
+      message: "Invalid student name",
+    }),
+  rollNumber: z
+    .string()
+    .transform((s) => normalizeRollNumber(s))
+    .refine((s) => ROLL_NUMBER_REGEX.test(s), {
+      message: "Invalid roll number",
+    }),
+  year: z.enum(["I", "II", "III", "IV"]),
+  department: z
+    .string()
+    .transform((s) => cleanDisplayName(s))
+    .refine((s) => DEPARTMENT_REGEX.test(s), {
+      message: "Invalid department",
+    }),
+  section: z.enum(["A", "B", "C"]),
+  attending: z.enum(["Yes", "No"]),
+});
+
+export const StartRequestSchema = z.object({
+  rollNumber: z
+    .string()
+    .transform((s) => normalizeRollNumber(s))
+    .refine((s) => ROLL_NUMBER_REGEX.test(s), {
+      message: "Invalid roll number",
+    }),
+  code: z
+    .string()
+    .transform((s) => normalizeAccessCode(s))
+    .refine((s) => ACCESS_CODE_REGEX.test(s), {
+      message: "Invalid access code",
+    }),
+});
 
 export const CheckAnswerSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -22,27 +69,5 @@ export const CheckRequestSchema = z.object({
 });
 
 export const SubmitRequestSchema = z.object({
-  name: z
-    .string()
-    .transform((s) => cleanDisplayName(s))
-    .refine((s) => s.length >= 2 && s.length <= 24 && DISPLAY_NAME_REGEX.test(s), {
-      message: "Invalid display name",
-    }),
-  totalMs: z.number().int().min(MIN_TOTAL_MS).max(MAX_TOTAL_MS),
-});
-
-export const CheckResponseSchema = z.object({
-  correct: z.boolean(),
-  points: z.number().int().min(0),
-  feedback: z.string(),
-  correctOptionId: z.string().optional(),
-  correctValue: z.number().optional(),
-});
-
-export const SubmitResponseSchema = z.object({
-  score: z.number().int().min(0).max(140),
-  correct: z.number().int().min(0).max(23),
-  rank: z.number().int().min(1),
-  submittedAt: z.number().int().positive(),
   totalMs: z.number().int().min(MIN_TOTAL_MS).max(MAX_TOTAL_MS),
 });

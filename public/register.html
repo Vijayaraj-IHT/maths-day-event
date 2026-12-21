@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Registration — Maths Day Event</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="quiz-top">
+  <div class="wrap">
+    <a class="brand" href="index.html">MATHS CLUB <span>· MEPCO SCHLENK</span></a>
+    <a class="btn small ghost" href="quiz.html">Already have a code? →</a>
+  </div>
+</header>
+
+<!-- SECTION 1: REGISTRATION -->
+<section class="screen active" id="screen-reg">
+  <div class="wrap">
+    <div class="start-card reg-card">
+      <span class="kicker">Section 1 · Student Registration</span>
+      <h2>Maths Day Event</h2>
+      <p>Enter your details below. Roll number uniqueness is verified before issuing a one-time quiz access code.</p>
+
+      <form id="reg-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="reg-name">1. Student Name</label>
+            <input type="text" id="reg-name" maxlength="24" placeholder="e.g. Arjun Kumar" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="reg-roll">2. Roll Number</label>
+            <input type="text" id="reg-roll" maxlength="20" placeholder="e.g. 24CSE042" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="reg-year">3. Year</label>
+            <select id="reg-year" required>
+              <option value="">Select year</option>
+              <option value="I">I Year</option>
+              <option value="II">II Year</option>
+              <option value="III">III Year</option>
+              <option value="IV">IV Year</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reg-dept">4. Department</label>
+            <input type="text" id="reg-dept" maxlength="40" placeholder="e.g. CSE / ECE / MECH" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="reg-sec">5. Class Section</label>
+            <select id="reg-sec" required>
+              <option value="">Select section</option>
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+              <option value="C">Section C</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reg-attend">6. Quiz Attendance</label>
+            <select id="reg-attend" required>
+              <option value="">Will you attend?</option>
+              <option value="Yes">Yes — I will attend the quiz</option>
+              <option value="No">No — Not attending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="err" id="reg-err"></div>
+        <div class="mt-12">
+          <button type="submit" class="btn" id="reg-submit">Continue to Section 2 →</button>
+        </div>
+      </form>
+
+      <div class="hint mt-1"><a href="index.html">← Back to event info</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: ACCESS CODE (ONLY IF ATTENDING = YES) -->
+<section class="screen" id="screen-code">
+  <div class="wrap">
+    <div class="start-card reg-card">
+      <span class="kicker">Section 2 · One-Time Quiz Access</span>
+      <h2>You're Registered!</h2>
+      <p id="sec2-sub">Save your 8-character one-time access code below. It can only be used once.</p>
+
+      <div class="code-box" id="code-box">
+        <span class="code-label">One-Time Access Code</span>
+        <b class="code-value" id="reg-code">--------</b>
+        <button type="button" class="btn small ghost" id="copy-code-btn">📋 Copy Code</button>
+      </div>
+
+      <div class="cta mt-15">
+        <a class="btn" id="go-quiz-link" href="quiz.html">🚀 Open Quiz Link</a>
+        <a class="btn ghost" href="index.html">Home</a>
+      </div>
+      <div class="hint mt-1">Roll number: <b id="sec2-roll"></b> · Individual marks and answers are kept private.</div>
+    </div>
+  </div>
+</section>
+
+<!-- NON-ATTENDING CONFIRMATION -->
+<section class="screen" id="screen-no">
+  <div class="wrap">
+    <div class="start-card reg-card">
+      <span class="kicker">Registration Recorded</span>
+      <h2>Thank You!</h2>
+      <p>Your registration details have been saved in our records.</p>
+      <div class="cta mt-15">
+        <a class="btn ghost" href="index.html">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="js/config.js"></script>
+<script src="js/sanitize.js"></script>
+<script src="js/api.js"></script>
+<script src="js/register.js"></script>
+</body>
+</html>

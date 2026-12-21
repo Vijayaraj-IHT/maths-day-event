@@ -2,6 +2,7 @@ import { TOTAL_QUESTIONS } from "../shared/constants.js";
 import { SubmitRequestSchema } from "../lib/contracts.js";
 import { scoreAttempt } from "../lib/scoring.js";
 import { errorResponse, jsonResponse, withSecurity } from "../lib/security.js";
+import { syncScoreToSheet } from "../lib/sheets.js";
 import { getRedisStore } from "../lib/store.js";
 import { parseCookies, verifyProgressToken } from "../lib/tokens.js";
 import { readBoundedJsonBody } from "../lib/validate.js";
@@ -26,8 +27,7 @@ export const POST = withSecurity(
       return errorResponse("invalid_request", 400);
     }
 
-    const cookies = parseCookies(req.headers.get("cookie"));
-    const rawToken = cookies["progress"];
+    const rawToken = parseCookies(req.headers.get("cookie"))["progress"];
     if (!rawToken) {
       return errorResponse("incomplete_attempt", 403);
     }
@@ -50,23 +50,34 @@ export const POST = withSecurity(
 
     const { score, correct } = scoreAttempt(record);
     const submittedAt = Date.now();
-    const { name, totalMs } = parsed.data;
+    const { totalMs } = parsed.data;
+    const studentName = record.name || "Student";
+    const rollNumber = record.rollNumber || "";
+    const accessCode = record.accessCode || "";
 
-    const { rank } = await store.commitSubmission({
+    await store.commitSubmission({
       sid: `sid:${claims.jti}`,
-      name,
+      name: studentName,
+      rollNumber,
       score,
       correct,
       totalMs,
       submittedAt,
     });
 
-    return jsonResponse({
+    await syncScoreToSheet(cfg, {
+      rollNumber,
+      accessCode,
       score,
       correct,
-      rank,
-      submittedAt,
       totalMs,
+      submittedAt,
+    });
+
+    // Blind mode: individual marks are recorded in Redis/Sheet and never returned to students.
+    return jsonResponse({
+      recorded: true,
+      submittedAt,
     });
   }
 );

@@ -12,7 +12,7 @@
   <div class="wrap">
     <a class="brand" href="index.html">MATHS CLUB <span>· MEPCO SCHLENK</span></a>
     <div class="q-progress" id="progress"></div>
-    <div class="q-badge" id="top-badge"><b>23</b> questions · <b>140</b> pts</div>
+    <div class="q-badge" id="top-badge"><b>23</b> questions</div>
   </div>
 </header>
 
@@ -22,14 +22,17 @@
     <div class="start-card">
       <span class="kicker">Maths Club · Mepco Schlenk Engineering College (Autonomous)</span>
       <h2>Maths Day Event</h2>
-      <p>Brain-Teaser Edition · 23 questions · 5 sections · 140 points · each question timed.<br>Your name goes on the leaderboard exactly as you type it.</p>
-      <input type="text" id="name-input" maxlength="24" placeholder="Enter your name" autocomplete="off">
+      <p>Enter your Roll Number and your 8-character one-time access code to begin.<br>Correct answers and individual marks are kept private.</p>
+      <div class="form-stack">
+        <input type="text" id="roll-input" maxlength="20" placeholder="Roll Number (e.g. 24CSE042)" autocomplete="off">
+        <input type="text" id="code-input" maxlength="8" placeholder="8-Character Access Code" autocomplete="off">
+      </div>
       <div class="err" id="name-err"></div>
-      <div class="hint">Individual attempt · first submission counts · ties go to the earlier finisher.</div>
+      <div class="hint">One-time access code · answers and marks are not revealed.</div>
       <div class="mt-12">
         <button class="btn" id="start-btn">🚀 Start the Quiz</button>
       </div>
-      <div class="hint mt-1"><a href="index.html">← Back to event info</a> · <a href="#board" id="start-board-link">🏆 View leaderboard</a></div>
+      <div class="hint mt-1"><a href="register.html">Need a code? Register here</a> · <a href="index.html">← Back to event info</a></div>
     </div>
   </div>
 </section>
@@ -42,9 +45,7 @@
       <span class="timer-sec" id="timer-sec">45s</span>
     </div>
     <div class="q-head">
-      <span class="q-points" id="q-points">+6 pts</span>
-      <span class="q-sec" id="q-sec">Section A · Visual Teasers</span>
-      <span class="streak-pill is-hidden" id="q-streak"></span>
+      <span class="q-points" id="q-sec">Section A · Visual Teasers</span>
       <span class="q-sec ml-auto" id="q-count">1 / 23</span>
     </div>
     <div class="q-img-wrap" id="q-img-wrap"><img id="q-img" alt="Question diagram" title="Click to enlarge diagram"></div>
@@ -68,39 +69,21 @@
   </div>
 </section>
 
-<!-- RESULTS -->
+<!-- RESULTS (BLIND: NO MARKS OR ANSWERS SHOWN) -->
 <section class="screen" id="screen-results">
   <div class="wrap results">
-    <div class="score-ring" id="score-ring"><b id="r-score">0</b><span>out of 140</span></div>
-    <h2 id="r-title">Nice run!</h2>
-    <p class="hint" id="r-sub"></p>
-    <div class="stats">
-      <div class="stat"><b id="r-correct">0/23</b><span>Correct</span></div>
-      <div class="stat"><b id="r-time">0:00</b><span>Total time</span></div>
-      <div class="stat"><b id="r-acc">0%</b><span>Accuracy</span></div>
-    </div>
-    <div class="cta">
-      <a class="btn" href="#board" id="to-board-btn">🏆 Leaderboard</a>
-      <button class="btn ghost" id="copy-res-btn">📋 Copy Result</button>
-      <button class="btn ghost" id="again-btn">↻ Play again</button>
-      <a class="btn ghost" href="index.html">Home</a>
-    </div>
-    <div class="hint mt-12" id="r-status">Official score verified by the server.</div>
-  </div>
-</section>
-
-<!-- LEADERBOARD -->
-<section class="screen" id="screen-board">
-  <div class="wrap results max-w-720">
-    <h2>🏆 Leaderboard</h2>
-    <p class="hint mb-12">Top 10 · score first, earlier finish wins ties</p>
-    <table class="lb">
-      <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Time</th></tr></thead>
-      <tbody id="lb-body"></tbody>
-    </table>
-    <div class="cta mt-15">
-      <button class="btn ghost" id="board-back-btn">← Back</button>
-      <a class="btn ghost" href="index.html">Home</a>
+    <div class="start-card">
+      <span class="kicker">Attempt Complete</span>
+      <h2 id="r-title">Thank you for participating!</h2>
+      <p id="r-sub">Your responses have been recorded.</p>
+      <div class="stats">
+        <div class="stat"><b id="r-answered">23/23</b><span>Completed</span></div>
+        <div class="stat"><b id="r-time">0:00</b><span>Total time</span></div>
+      </div>
+      <div class="hint mt-12" id="r-status">Submitting attempt to server…</div>
+      <div class="cta mt-15">
+        <a class="btn" href="index.html">Back to Home</a>
+      </div>
     </div>
   </div>
 </section>

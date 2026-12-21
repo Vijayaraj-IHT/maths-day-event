@@ -20,8 +20,17 @@
   }
 
   window.QUIZ_API = {
-    getQuestions: function () {
-      return requestJson("/questions", { method: "GET", headers: {} });
+    registerStudent: function (payload) {
+      return requestJson("/register", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    },
+    startQuiz: function (rollNumber, code) {
+      return requestJson("/start", {
+        method: "POST",
+        body: JSON.stringify({ rollNumber: rollNumber, code: code })
+      });
     },
     checkAnswer: function (qid, answer) {
       return requestJson("/check", {
@@ -29,14 +38,11 @@
         body: JSON.stringify({ qid: qid, answer: answer })
       });
     },
-    submitQuiz: function (name, totalMs) {
+    submitQuiz: function (totalMs) {
       return requestJson("/submit", {
         method: "POST",
-        body: JSON.stringify({ name: name, totalMs: totalMs })
+        body: JSON.stringify({ totalMs: totalMs })
       });
-    },
-    getLeaderboard: function () {
-      return requestJson("/leaderboard", { method: "GET", headers: {} });
     }
   };
 })();

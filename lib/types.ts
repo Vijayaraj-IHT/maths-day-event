@@ -1,5 +1,8 @@
 export type SectionId = "A" | "B" | "C" | "D" | "E";
 export type QuestionType = "mcq" | "tf" | "numeric";
+export type YearOption = "I" | "II" | "III" | "IV";
+export type ClassSection = "A" | "B" | "C";
+export type AttendanceChoice = "Yes" | "No";
 
 export interface Option {
   id: string;
@@ -44,13 +47,35 @@ export interface AttemptAnswer {
 
 export interface AttemptRecord {
   jti: string;
+  rollNumber?: string;
+  name?: string;
+  accessCode?: string;
   startedAt: number;
   answers: AttemptAnswer[];
 }
 
-/** Leaderboard row (what players see). */
+export interface StudentRegistration {
+  name: string;
+  rollNumber: string;
+  year: YearOption;
+  department: string;
+  section: ClassSection;
+  attending: AttendanceChoice;
+  accessCode: string;
+  registeredAt: number;
+}
+
+export interface AccessCodeRecord {
+  code: string;
+  rollNumber: string;
+  name: string;
+  createdAt: number;
+}
+
+/** Leaderboard row (admin/export only when blind mode is active). */
 export interface LeaderboardEntry {
   name: string;
+  rollNumber?: string;
   score: number;
   correct: number;
   totalMs: number;

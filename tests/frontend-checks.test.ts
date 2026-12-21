@@ -40,7 +40,7 @@ function loadSanitizeModule(): QuizSanitizeApi {
 
 describe("CSP compliance", () => {
   it("HTML pages contain zero inline <script> tags, <style> tags, or style= attributes", () => {
-    for (const file of ["index.html", "quiz.html"]) {
+    for (const file of ["index.html", "quiz.html", "register.html"]) {
       const html = readFileSync(path.join(PUBLIC_DIR, file), "utf8");
 
       const scriptTags = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];

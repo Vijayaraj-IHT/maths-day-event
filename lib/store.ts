@@ -5,7 +5,12 @@ import {
   PROGRESS_TTL_SEC,
   USED_JTI_TTL_SEC,
 } from "../shared/constants.js";
-import type { AttemptRecord, LeaderboardEntry } from "./types.js";
+import type {
+  AccessCodeRecord,
+  AttemptRecord,
+  LeaderboardEntry,
+  StudentRegistration,
+} from "./types.js";
 
 export interface LeaderboardStore {
   stageAttempt(rec: AttemptRecord): Promise<void>;
@@ -13,9 +18,25 @@ export interface LeaderboardStore {
   commitSubmission(e: LeaderboardEntry & { sid: string }): Promise<{ rank: number }>;
   top(n: number): Promise<LeaderboardEntry[]>;
   markUsed(jti: string): Promise<boolean>;
+  registerStudent(reg: StudentRegistration): Promise<{ ok: true } | { ok: false; reason: "duplicate_roll" }>;
+  redeemAccessCode(
+    rollNumber: string,
+    code: string
+  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "already_used" }>;
 }
 
 const SCORE_SCALE = 1e13;
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export function generateAccessCode(): string {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (let i = 0; i < 8; i++) {
+    out += CODE_ALPHABET[bytes[i]! % CODE_ALPHABET.length]!;
+  }
+  return out;
+}
 
 export function computeCompositeScore(score: number, submittedAt: number): number {
   return score * SCORE_SCALE + (SCORE_SCALE - submittedAt);
@@ -26,6 +47,57 @@ export class RedisStore implements LeaderboardStore {
 
   constructor(redis: Redis) {
     this.redis = redis;
+  }
+
+  async registerStudent(
+    reg: StudentRegistration
+  ): Promise<{ ok: true } | { ok: false; reason: "duplicate_roll" }> {
+    const rollKey = `reg:roll:${reg.rollNumber}`;
+    const inserted = await this.redis.set(rollKey, JSON.stringify(reg), {
+      nx: true,
+      ex: LEADERBOARD_TTL_SEC,
+    });
+    if (inserted !== "OK") {
+      return { ok: false, reason: "duplicate_roll" };
+    }
+
+    if (reg.attending === "Yes" && reg.accessCode) {
+      const codeRec: AccessCodeRecord = {
+        code: reg.accessCode,
+        rollNumber: reg.rollNumber,
+        name: reg.name,
+        createdAt: reg.registeredAt,
+      };
+      await this.redis.set(`code:${reg.accessCode}`, JSON.stringify(codeRec), {
+        ex: LEADERBOARD_TTL_SEC,
+      });
+    }
+
+    return { ok: true };
+  }
+
+  async redeemAccessCode(
+    rollNumber: string,
+    code: string
+  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "already_used" }> {
+    const raw = await this.redis.get<unknown>(`code:${code}`);
+    if (!raw) {
+      return { ok: false, reason: "invalid_code" };
+    }
+    const rec = typeof raw === "string" ? (JSON.parse(raw) as AccessCodeRecord) : (raw as AccessCodeRecord);
+    if (rec.rollNumber !== rollNumber) {
+      return { ok: false, reason: "invalid_code" };
+    }
+
+    const claimed = await this.redis.set(`usedcode:${code}`, "1", {
+      nx: true,
+      ex: LEADERBOARD_TTL_SEC,
+    });
+    if (claimed !== "OK") {
+      return { ok: false, reason: "already_used" };
+    }
+
+    return { ok: true, name: rec.name };
   }
 
   async stageAttempt(rec: AttemptRecord): Promise<void> {
@@ -59,6 +131,7 @@ export class RedisStore implements LeaderboardStore {
 
     await this.redis.hset(metaKey, {
       name: e.name,
+      rollNumber: e.rollNumber || "",
       score: e.score,
       correct: e.correct,
       totalMs: e.totalMs,
@@ -90,6 +163,7 @@ export class RedisStore implements LeaderboardStore {
       if (!meta || typeof meta.name !== "string") continue;
       entries.push({
         name: meta.name,
+        rollNumber: typeof meta.rollNumber === "string" && meta.rollNumber ? meta.rollNumber : undefined,
         score: Number(meta.score),
         correct: Number(meta.correct),
         totalMs: Number(meta.totalMs),
@@ -102,9 +176,45 @@ export class RedisStore implements LeaderboardStore {
 
 /** Deterministic in-memory store for unit tests without external Redis. */
 export class InMemoryStore implements LeaderboardStore {
+  private registrations = new Map<string, StudentRegistration>();
+  private codes = new Map<string, AccessCodeRecord>();
+  private usedCodes = new Set<string>();
   private attempts = new Map<string, AttemptRecord>();
   private used = new Set<string>();
   private board = new Map<string, { composite: number; entry: LeaderboardEntry }>();
+
+  async registerStudent(
+    reg: StudentRegistration
+  ): Promise<{ ok: true } | { ok: false; reason: "duplicate_roll" }> {
+    if (this.registrations.has(reg.rollNumber)) {
+      return { ok: false, reason: "duplicate_roll" };
+    }
+    this.registrations.set(reg.rollNumber, structuredClone(reg));
+    if (reg.attending === "Yes" && reg.accessCode) {
+      this.codes.set(reg.accessCode, {
+        code: reg.accessCode,
+        rollNumber: reg.rollNumber,
+        name: reg.name,
+        createdAt: reg.registeredAt,
+      });
+    }
+    return { ok: true };
+  }
+
+  async redeemAccessCode(
+    rollNumber: string,
+    code: string
+  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "already_used" }> {
+    const rec = this.codes.get(code);
+    if (!rec || rec.rollNumber !== rollNumber) {
+      return { ok: false, reason: "invalid_code" };
+    }
+    if (this.usedCodes.has(code)) {
+      return { ok: false, reason: "already_used" };
+    }
+    this.usedCodes.add(code);
+    return { ok: true, name: rec.name };
+  }
 
   async stageAttempt(rec: AttemptRecord): Promise<void> {
     this.attempts.set(rec.jti, structuredClone(rec));
@@ -127,6 +237,7 @@ export class InMemoryStore implements LeaderboardStore {
       composite,
       entry: {
         name: e.name,
+        rollNumber: e.rollNumber,
         score: e.score,
         correct: e.correct,
         totalMs: e.totalMs,

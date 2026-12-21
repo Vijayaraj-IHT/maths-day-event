@@ -5,6 +5,8 @@ export interface AppConfig {
   eventStartMs: number;
   eventEndMs: number;
   adminToken: string;
+  sheetsWebhookUrl?: string;
+  sheetsSecret?: string;
 }
 
 let cachedConfig: AppConfig | null = null;
@@ -41,6 +43,9 @@ export function getConfig(): AppConfig {
     throw new Error("EVENT_START and EVENT_END must be valid ISO timestamps with EVENT_END > EVENT_START");
   }
 
+  const sheetsWebhookUrl = process.env["SHEETS_WEBHOOK_URL"]?.trim() || undefined;
+  const sheetsSecret = process.env["SHEETS_SECRET"]?.trim() || process.env["ADMIN_TOKEN"]?.trim();
+
   cachedConfig = {
     upstashRedisRestUrl: requireAnyEnv(["UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]),
     upstashRedisRestToken: requireAnyEnv(["UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"]),
@@ -48,6 +53,8 @@ export function getConfig(): AppConfig {
     eventStartMs,
     eventEndMs,
     adminToken: requireEnv("ADMIN_TOKEN"),
+    sheetsWebhookUrl,
+    sheetsSecret,
   };
 
   return cachedConfig;
