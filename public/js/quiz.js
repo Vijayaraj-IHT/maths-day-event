@@ -68,15 +68,25 @@
     var code = SAN.cleanName($("#code-input").value).toUpperCase();
 
     if (!ROLL_RE.test(roll)) {
-      $("#name-err").textContent = "Please enter a valid roll number.";
+      $("#name-err").textContent = "Roll Number: Please enter a valid roll number.";
+      $("#roll-input").classList.add("field-err");
+      $("#roll-input").setAttribute("aria-invalid", "true");
+      $("#roll-input").focus();
       return;
     }
     if (!CODE_RE.test(code)) {
-      $("#name-err").textContent = "Please enter your 8-character one-time access code.";
+      $("#name-err").textContent = "Access Code: Please enter your 8-character one-time access code.";
+      $("#code-input").classList.add("field-err");
+      $("#code-input").setAttribute("aria-invalid", "true");
+      $("#code-input").focus();
       return;
     }
 
     $("#name-err").textContent = "";
+    $("#roll-input").classList.remove("field-err");
+    $("#roll-input").removeAttribute("aria-invalid");
+    $("#code-input").classList.remove("field-err");
+    $("#code-input").removeAttribute("aria-invalid");
     $("#start-btn").disabled = true;
 
     try {
@@ -96,6 +106,7 @@
         recorded: []
       };
       buildProgress(questions.length);
+      $("#progress").classList.remove("is-hidden");
       show("#screen-question");
       renderQuestion();
     } catch (err) {
@@ -225,6 +236,37 @@
     $("#num-submit").disabled = true;
   }
 
+  async function sendCheckAndShow(q, payload, timedOut) {
+    var btn = $("#next-btn");
+    btn.disabled = true;
+    try {
+      await API.checkAnswer(q.id, payload);
+      state.recorded[state.idx] = true;
+
+      var fb = $("#feedback");
+      fb.className = "feedback show ok";
+      $("#fb-verdict").textContent = timedOut ? "⏱️ Time's up — response recorded" : "✅ Answer recorded";
+      $("#fb-text").textContent = "Answers and marks are kept private until official evaluation.";
+      btn.textContent = state.idx === state.questions.length - 1 ? "Finish Quiz 🏁" : "Next question →";
+      btn.onclick = next;
+    } catch (err) {
+      state.recorded[state.idx] = false;
+      var fbErr = $("#feedback");
+      fbErr.className = "feedback show bad";
+      $("#fb-verdict").textContent = "⚠️ Could not record answer";
+      $("#fb-text").textContent = err && err.code === "rate_limited"
+        ? "Server is busy — click Retry in a moment to save your answer."
+        : "Connection issue while saving your response. Click Retry to save before continuing.";
+      btn.textContent = "Retry saving answer ↻";
+      btn.onclick = function () { sendCheckAndShow(q, payload, timedOut); };
+    } finally {
+      btn.disabled = false;
+    }
+
+    paintProgress();
+    btn.focus();
+  }
+
   async function answer(pickedOptionId, timedOut) {
     if (state.locked) return;
     var q = currentQ();
@@ -243,27 +285,7 @@
       payload = { kind: "timeout" };
     }
 
-    try {
-      await API.checkAnswer(q.id, payload);
-      state.recorded[state.idx] = true;
-
-      var fb = $("#feedback");
-      fb.className = "feedback show ok";
-      $("#fb-verdict").textContent = timedOut ? "⏱️ Time's up — response recorded" : "✅ Answer recorded";
-      $("#fb-text").textContent = "Answers and marks are kept private until official evaluation.";
-    } catch (err) {
-      state.recorded[state.idx] = false;
-      var fbErr = $("#feedback");
-      fbErr.className = "feedback show bad";
-      $("#fb-verdict").textContent = "⚠️ Could not record answer";
-      $("#fb-text").textContent = err && err.code === "rate_limited"
-        ? "Rate limit reached — please wait a few seconds before continuing."
-        : "Connection issue while saving your response.";
-    }
-
-    $("#next-btn").textContent = state.idx === state.questions.length - 1 ? "Finish Quiz 🏁" : "Next question →";
-    paintProgress();
-    $("#next-btn").focus();
+    await sendCheckAndShow(q, payload, timedOut);
   }
 
   function next() {
@@ -272,24 +294,43 @@
     else renderQuestion();
   }
 
-  async function finish() {
-    clearInterval(state.timerId);
-    var totalQuestions = state.questions.length;
-    $("#r-answered").textContent = totalQuestions + "/" + totalQuestions;
-    $("#r-time").textContent = fmtTime(state.ms);
-    $("#r-sub").textContent = state.name + " (" + state.rollNumber + "), thank you for completing the quiz.";
+  async function submitFinalAttempt() {
+    var retryBtn = $("#retry-submit-btn");
+    if (retryBtn) {
+      retryBtn.classList.add("is-hidden");
+      retryBtn.disabled = true;
+    }
     $("#r-status").textContent = "Recording final submission…";
-    show("#screen-results");
 
     try {
       await API.submitQuiz(Math.round(state.ms));
       $("#r-status").textContent = "Submission recorded in the official sheet. Individual marks are kept private.";
     } catch (err) {
       var msg = "Could not confirm submission with server.";
-      if (err && err.code === "event_closed") msg = "Event window is closed — submission could not be recorded.";
-      else if (err && err.code === "replay_detected") msg = "This attempt was already submitted.";
+      var canRetry = true;
+      if (err && err.code === "event_closed") {
+        msg = "Event window is closed — submission could not be recorded.";
+        canRetry = false;
+      } else if (err && err.code === "replay_detected") {
+        msg = "This attempt was already submitted.";
+        canRetry = false;
+      }
       $("#r-status").textContent = msg;
+      if (canRetry && retryBtn) {
+        retryBtn.classList.remove("is-hidden");
+        retryBtn.disabled = false;
+      }
     }
+  }
+
+  async function finish() {
+    clearInterval(state.timerId);
+    var totalQuestions = state.questions.length;
+    $("#r-answered").textContent = totalQuestions + "/" + totalQuestions;
+    $("#r-time").textContent = fmtTime(state.ms);
+    $("#r-sub").textContent = state.name + " (" + state.rollNumber + "), thank you for completing the quiz.";
+    show("#screen-results");
+    await submitFinalAttempt();
   }
 
   function openModal(src) {
@@ -316,7 +357,7 @@
 
     if (state.locked && e.key === "Enter" && $("#feedback").classList.contains("show")) {
       e.preventDefault();
-      next();
+      $("#next-btn").click();
       return;
     }
     if (state.locked) return;
@@ -332,9 +373,20 @@
   });
 
   $("#start-btn").onclick = startQuiz;
+  $("#roll-input").addEventListener("input", function () {
+    $("#roll-input").classList.remove("field-err");
+    $("#roll-input").removeAttribute("aria-invalid");
+  });
+  $("#code-input").addEventListener("input", function () {
+    $("#code-input").classList.remove("field-err");
+    $("#code-input").removeAttribute("aria-invalid");
+  });
   $("#roll-input").addEventListener("keydown", function (e) { if (e.key === "Enter") startQuiz(); });
   $("#code-input").addEventListener("keydown", function (e) { if (e.key === "Enter") startQuiz(); });
   $("#next-btn").onclick = next;
+  if ($("#retry-submit-btn")) {
+    $("#retry-submit-btn").onclick = submitFinalAttempt;
+  }
 
   try {
     var savedPrefill = window.sessionStorage.getItem("quiz_prefill");

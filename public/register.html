@@ -15,13 +15,16 @@
   </div>
 </header>
 
+<main>
 <!-- SECTION 1: REGISTRATION -->
 <section class="screen active" id="screen-reg">
   <div class="wrap">
     <div class="start-card reg-card">
-      <span class="kicker">Section 1 · Student Registration</span>
-      <h2>Maths Day Event</h2>
-      <p>Enter your details below. Roll number uniqueness is verified before issuing a one-time quiz access code.</p>
+      <div class="reg-head">
+        <span class="kicker">Section 1 · Student Registration</span>
+        <h1>Maths Day Event</h1>
+        <p>Enter your details below. Roll number uniqueness is verified before issuing a one-time quiz access code.</p>
+      </div>
 
       <form id="reg-form" novalidate>
         <div class="form-grid">
@@ -66,13 +69,13 @@
           </div>
         </div>
 
-        <div class="err" id="reg-err"></div>
+        <div class="err" id="reg-err" role="alert" aria-live="polite"></div>
         <div class="mt-12">
           <button type="submit" class="btn" id="reg-submit">Continue to Section 2 →</button>
         </div>
       </form>
 
-      <div class="hint mt-1"><a href="index.html">← Back to event info</a></div>
+      <div class="hint mt-1 auth-links"><a href="index.html">← Back to event info</a></div>
     </div>
   </div>
 </section>
@@ -81,9 +84,11 @@
 <section class="screen" id="screen-code">
   <div class="wrap">
     <div class="start-card reg-card">
-      <span class="kicker">Section 2 · One-Time Quiz Access</span>
-      <h2>You're Registered!</h2>
-      <p id="sec2-sub">Save your 8-character one-time access code below. It can only be used once.</p>
+      <div class="reg-head">
+        <span class="kicker">Section 2 · One-Time Quiz Access</span>
+        <h2>You're Registered!</h2>
+        <p id="sec2-sub">Save your 8-character one-time access code below. It can only be used once.</p>
+      </div>
 
       <div class="code-box" id="code-box">
         <span class="code-label">One-Time Access Code</span>
@@ -113,6 +118,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <script src="js/config.js"></script>
 <script src="js/sanitize.js"></script>

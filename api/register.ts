@@ -11,7 +11,7 @@ export const POST = withSecurity(
   {
     route: "register",
     method: "POST",
-    rateLimitPerMin: 10,
+    rateLimitPerMin: 120,
     requireEventOpen: false,
   },
   async ({ req, cfg }) => {

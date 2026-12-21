@@ -13,44 +13,80 @@
     window.scrollTo(0, 0);
   }
 
+  var fieldIds = ["#reg-name", "#reg-roll", "#reg-year", "#reg-dept", "#reg-sec", "#reg-attend"];
+
+  function clearErrors() {
+    $("#reg-err").textContent = "";
+    fieldIds.forEach(function (sel) {
+      var el = $(sel);
+      if (el) {
+        el.classList.remove("field-err");
+        el.removeAttribute("aria-invalid");
+      }
+    });
+  }
+
+  function showFieldError(selector, message) {
+    $("#reg-err").textContent = message;
+    var el = $(selector);
+    if (el) {
+      el.classList.add("field-err");
+      el.setAttribute("aria-invalid", "true");
+      el.focus();
+    }
+  }
+
+  fieldIds.forEach(function (sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      el.classList.remove("field-err");
+      el.removeAttribute("aria-invalid");
+    });
+    el.addEventListener("change", function () {
+      el.classList.remove("field-err");
+      el.removeAttribute("aria-invalid");
+    });
+  });
+
   $("#reg-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     var errEl = $("#reg-err");
-    errEl.textContent = "";
+    clearErrors();
 
     var nameCheck = SAN.validateName($("#reg-name").value);
     if (!nameCheck.ok) {
-      errEl.textContent = nameCheck.error;
+      showFieldError("#reg-name", "Student Name: " + nameCheck.error);
       return;
     }
 
     var roll = SAN.cleanName($("#reg-roll").value).toUpperCase();
     if (!ROLL_RE.test(roll)) {
-      errEl.textContent = "Enter a valid roll number (4–20 letters, digits, or hyphens).";
+      showFieldError("#reg-roll", "Roll Number: Enter 4–20 letters, digits, or hyphens (e.g. 24CSE042).");
       return;
     }
 
     var year = $("#reg-year").value;
     if (!year) {
-      errEl.textContent = "Please select your year.";
+      showFieldError("#reg-year", "Year: Please select your year.");
       return;
     }
 
     var dept = SAN.cleanName($("#reg-dept").value);
     if (dept.length < 2) {
-      errEl.textContent = "Please enter your department.";
+      showFieldError("#reg-dept", "Department: Please enter your department.");
       return;
     }
 
     var section = $("#reg-sec").value;
     if (!section) {
-      errEl.textContent = "Please select your class section (A, B, or C).";
+      showFieldError("#reg-sec", "Class Section: Please select A, B, or C.");
       return;
     }
 
     var attending = $("#reg-attend").value;
     if (!attending) {
-      errEl.textContent = "Please select Yes or No for quiz attendance.";
+      showFieldError("#reg-attend", "Quiz Attendance: Please select Yes or No.");
       return;
     }
 
@@ -83,7 +119,7 @@
       }
     } catch (err) {
       if (err && err.code === "duplicate_roll_number") {
-        errEl.textContent = "This roll number is already registered. Each student may register only once.";
+        showFieldError("#reg-roll", "This roll number is already registered. Each student may register only once.");
       } else if (err && err.code === "rate_limited") {
         errEl.textContent = "Too many requests — please wait a moment and try again.";
       } else {
