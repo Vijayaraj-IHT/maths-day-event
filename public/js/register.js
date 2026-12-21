@@ -70,7 +70,13 @@
       if (res.attending === "Yes" && res.accessCode) {
         $("#reg-code").textContent = res.accessCode;
         $("#sec2-roll").textContent = res.rollNumber;
-        $("#go-quiz-link").href = "quiz.html?roll=" + encodeURIComponent(res.rollNumber) + "&code=" + encodeURIComponent(res.accessCode);
+        try {
+          window.sessionStorage.setItem("quiz_prefill", JSON.stringify({
+            roll: res.rollNumber,
+            code: res.accessCode
+          }));
+        } catch (errStore) {}
+        $("#go-quiz-link").href = "quiz.html";
         show("#screen-code");
       } else {
         show("#screen-no");

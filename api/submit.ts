@@ -1,4 +1,4 @@
-import { TOTAL_QUESTIONS } from "../shared/constants.js";
+import { MAX_TOTAL_MS, TOTAL_QUESTIONS } from "../shared/constants.js";
 import { SubmitRequestSchema } from "../lib/contracts.js";
 import { scoreAttempt } from "../lib/scoring.js";
 import { errorResponse, jsonResponse, withSecurity } from "../lib/security.js";
@@ -50,7 +50,8 @@ export const POST = withSecurity(
 
     const { score, correct } = scoreAttempt(record);
     const submittedAt = Date.now();
-    const { totalMs } = parsed.data;
+    const serverElapsedMs = Math.max(0, submittedAt - record.startedAt);
+    const totalMs = Math.max(parsed.data.totalMs, Math.min(MAX_TOTAL_MS, serverElapsedMs));
     const studentName = record.name || "Student";
     const rollNumber = record.rollNumber || "";
     const accessCode = record.accessCode || "";

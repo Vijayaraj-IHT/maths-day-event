@@ -19,7 +19,7 @@
     return data;
   }
 
-  window.QUIZ_API = {
+  window.QUIZ_API = Object.freeze({
     registerStudent: function (payload) {
       return requestJson("/register", {
         method: "POST",
@@ -44,5 +44,5 @@
         body: JSON.stringify({ totalMs: totalMs })
       });
     }
-  };
+  });
 })();

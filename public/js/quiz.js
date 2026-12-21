@@ -336,9 +336,22 @@
   $("#code-input").addEventListener("keydown", function (e) { if (e.key === "Enter") startQuiz(); });
   $("#next-btn").onclick = next;
 
+  try {
+    var savedPrefill = window.sessionStorage.getItem("quiz_prefill");
+    if (savedPrefill) {
+      window.sessionStorage.removeItem("quiz_prefill");
+      var parsedPrefill = JSON.parse(savedPrefill);
+      if (parsedPrefill && parsedPrefill.roll) $("#roll-input").value = parsedPrefill.roll;
+      if (parsedPrefill && parsedPrefill.code) $("#code-input").value = parsedPrefill.code;
+    }
+  } catch (errPrefill) {}
+
   var params = new URLSearchParams(window.location.search);
   if (params.get("roll")) $("#roll-input").value = params.get("roll");
   if (params.get("code")) $("#code-input").value = params.get("code");
+  if ((params.get("roll") || params.get("code")) && window.history && window.history.replaceState) {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
 
   buildProgress(CFG.TOTAL_QUESTIONS);
 })();

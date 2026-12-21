@@ -22,9 +22,9 @@
     return { ok: true, error: "", value: s };
   }
 
-  window.QUIZ_SANITIZE = {
+  window.QUIZ_SANITIZE = Object.freeze({
     escapeHtml: escapeHtml,
     cleanName: cleanName,
     validateName: validateName
-  };
+  });
 })();
