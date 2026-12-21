@@ -356,7 +356,8 @@
     if (statusText) statusText.textContent = "Submitting attempt to server…";
 
     try {
-      await API.submitQuiz(Math.round(state.ms));
+      var clampedMs = Math.max(60000, Math.min(1000000, Math.round(state.ms)));
+      await API.submitQuiz(clampedMs);
       state.finished = true;
       if (spinner) spinner.classList.add("is-hidden");
       if (statusEl) statusEl.className = "submit-status ok";
@@ -376,6 +377,9 @@
         msg = "✓ Attempt submitted successfully";
         canRetry = false;
         okState = true;
+      } else if (err && (err.code === "invalid_request" || err.code === "incomplete_attempt" || err.code === "attempt_not_found")) {
+        msg = "Submission rejected by server (" + err.code + ").";
+        canRetry = false;
       }
       if (statusEl) statusEl.className = "submit-status " + (okState ? "ok" : "err");
       if (statusText) statusText.textContent = msg;
