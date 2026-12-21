@@ -314,6 +314,76 @@ main { padding: .75rem 0 3.5rem; position: relative; z-index: 3; }
 }
 .gate-links a { color: var(--lav-1); font-weight: 600; }
 .gate-links a:hover { text-decoration: underline; }
+
+/* ================= REGISTRATION PAGE EXTRAS ================= */
+.reg-wrap { max-width: 720px; margin: .75rem auto 0; text-align: center; }
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.15rem;
+}
+.form-grid .field { margin-bottom: 0; }
+.field select {
+  width: 100%;
+  min-height: 56px;
+  padding: .85rem 1.1rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(214, 191, 255, 0.28);
+  background: rgba(7, 3, 19, 0.85);
+  color: var(--cream);
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.field select:focus {
+  outline: none;
+  border-color: var(--lav-1);
+  box-shadow: 0 0 0 3px rgba(177, 140, 255, 0.24);
+}
+.field select.field-err { border-color: var(--red); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24); }
+.reg-err-gap { margin-top: 1rem; }
+.code-box {
+  margin: 1.35rem 0 1.5rem;
+  padding: 1.35rem 1.25rem;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(214, 191, 255, 0.2), rgba(124, 59, 214, 0.16));
+  border: 1px solid rgba(214, 191, 255, 0.34);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  text-align: center;
+}
+.code-label {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--lav-1);
+}
+.code-value {
+  font-family: var(--mono);
+  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: .24em;
+  color: var(--cream);
+  text-indent: .24em;
+}
+.copy-btn {
+  min-height: 44px;
+  padding: .5rem 1.15rem;
+  font-size: .88rem;
+}
+.reg-note {
+  margin-top: 1.25rem;
+  font-size: .86rem;
+  color: rgba(247, 241, 230, 0.72);
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
 .gate-pills {
   display: flex;
   justify-content: center;
