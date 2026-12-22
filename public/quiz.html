@@ -26,7 +26,13 @@
         <span class="lockup-sub">MEPCO SCHLENK ENGINEERING COLLEGE</span>
       </span>
     </a>
-    <span class="play-pill">Maths Club · Play</span>
+    <div class="header-right">
+      <div class="nav-crests">
+        <img class="nav-crest" src="images/mepco-logo.jpg" alt="Mepco Schlenk Engineering College crest">
+        <img class="nav-crest" src="images/maths-club-logo.jpg" alt="Maths Club MSEC crest">
+      </div>
+      <span class="play-pill">Maths Club · Play</span>
+    </div>
   </div>
 </header>
 
@@ -46,19 +52,40 @@
         <div class="field">
           <label for="code-input">8-Character Access Code</label>
           <input class="code-input" type="text" id="code-input" maxlength="8" placeholder="A7K9P2QX" autocomplete="off">
-          <div class="field-helper">One-time access code · answers and marks are not revealed.</div>
+          <div class="field-helper">Allows up to 2 attempts (Attempt 2 requires feedback) · answers and marks stay private.</div>
+        </div>
+        <div class="field is-hidden" id="feedback-wrap">
+          <label for="feedback-input">Second &amp; Final Attempt — Why are you taking the quiz again?</label>
+          <textarea id="feedback-input" rows="3" maxlength="300" placeholder="Briefly explain why you are re-attempting (min 10 characters)…"></textarea>
+          <div class="field-helper">Your feedback and Attempt 2 score will be recorded in separate columns.</div>
         </div>
         <div class="inline-err" id="name-err" role="alert" aria-live="polite"></div>
         <button class="lav-btn full" id="start-btn" type="button">Begin Quiz →</button>
         <div class="gate-links">
+          <button type="button" class="link-btn" id="forgot-toggle">Forgot your 8-character code?</button>
+          <span aria-hidden="true">·</span>
           <a href="register.html">Need a code? Register here</a>
           <span aria-hidden="true">·</span>
           <a href="index.html">← Back to event info</a>
         </div>
+        <div class="recover-panel is-hidden" id="recover-panel">
+          <div class="recover-title">Recover your 8-character access code</div>
+          <div class="field">
+            <label for="rec-roll">Roll Number</label>
+            <input type="text" id="rec-roll" maxlength="20" placeholder="e.g. 24CSE042" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="rec-name">Registered Student Name</label>
+            <input type="text" id="rec-name" maxlength="60" placeholder="Exact name used during registration" autocomplete="off">
+          </div>
+          <div class="inline-err" id="rec-err" role="alert" aria-live="polite"></div>
+          <div class="recover-ok is-hidden" id="rec-ok" aria-live="polite"></div>
+          <button class="lav-btn ghost full" id="rec-btn" type="button">Find My Access Code</button>
+        </div>
       </div>
 
       <div class="gate-pills" aria-label="Quiz rules">
-        <span>23 Questions</span>
+        <span>30 Questions</span>
         <span>12 Diagrams</span>
         <span>30–60s each</span>
         <span>No calculators</span>
@@ -74,7 +101,7 @@
         <div class="q-meta-col">
           <div class="q-meta-row">
             <span class="section-pill" id="q-sec">Section A · Visual Teasers</span>
-            <span class="q-counter" id="q-count">1 / 23</span>
+            <span class="q-counter" id="q-count">1 / 30</span>
           </div>
           <div class="progress-track" aria-hidden="true">
             <div class="progress-fill" id="progress-fill"></div>
@@ -124,7 +151,7 @@
 
       <div class="stat-tiles">
         <div class="stat-tile">
-          <b id="r-answered">23/23</b>
+          <b id="r-answered">30/30</b>
           <span>Completed</span>
         </div>
         <div class="stat-tile">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hashIp, isEventWindowOpen, isOriginAllowed } from "../lib/security.js";
+import { InMemoryStore } from "../lib/store.js";
 import { readBoundedJsonBody } from "../lib/validate.js";
 
 describe("isOriginAllowed", () => {
@@ -159,5 +160,42 @@ describe("readBoundedJsonBody", () => {
       body: JSON.stringify(payload),
     });
     expect(await readBoundedJsonBody(req, 512)).toEqual({ ok: true, data: payload });
+  });
+});
+
+describe("InMemoryStore retry & recovery flow", () => {
+  it("allows code recovery, Attempt 1, Attempt 2 with feedback, and blocks Attempt 3", async () => {
+    const store = new InMemoryStore();
+    await store.registerStudent({
+      name: "Arjun Kumar",
+      rollNumber: "24CSE042",
+      year: "II",
+      department: "CSE",
+      section: "A",
+      attending: "Yes",
+      accessCode: "A7K9P2QX",
+      registeredAt: Date.now(),
+    });
+
+    const reg = await store.getRegistrationByRoll("24CSE042");
+    expect(reg?.accessCode).toBe("A7K9P2QX");
+
+    // Attempt 1 succeeds without feedback
+    const a1 = await store.redeemAccessCode("24CSE042", "A7K9P2QX");
+    expect(a1).toEqual({ ok: true, name: "Arjun Kumar", attemptNumber: 1 });
+    await store.recordAttemptCompleted("A7K9P2QX", 1);
+
+    // Attempt 2 requires feedback
+    const a2Missing = await store.redeemAccessCode("24CSE042", "A7K9P2QX");
+    expect(a2Missing).toEqual({ ok: false, reason: "reattempt_feedback_required" });
+
+    // Attempt 2 succeeds with feedback
+    const a2Ok = await store.redeemAccessCode("24CSE042", "A7K9P2QX", "Internet disconnected during question 5");
+    expect(a2Ok).toEqual({ ok: true, name: "Arjun Kumar", attemptNumber: 2 });
+    await store.recordAttemptCompleted("A7K9P2QX", 2);
+
+    // Attempt 3 is blocked
+    const a3 = await store.redeemAccessCode("24CSE042", "A7K9P2QX", "Trying a third time");
+    expect(a3).toEqual({ ok: false, reason: "max_attempts_reached" });
   });
 });

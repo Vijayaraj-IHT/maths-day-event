@@ -55,6 +55,11 @@ export const POST = withSecurity(
     const studentName = record.name || "Student";
     const rollNumber = record.rollNumber || "";
     const accessCode = record.accessCode || "";
+    const attemptNumber = record.attemptNumber ?? 1;
+
+    if (accessCode) {
+      await store.recordAttemptCompleted(accessCode, attemptNumber);
+    }
 
     await store.commitSubmission({
       sid: `sid:${claims.jti}`,
@@ -73,6 +78,8 @@ export const POST = withSecurity(
       correct,
       totalMs,
       submittedAt,
+      attemptNumber,
+      reattemptFeedback: record.reattemptFeedback,
     });
 
     // Blind mode: individual marks are recorded in Redis/Sheet and never returned to students.

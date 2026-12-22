@@ -72,6 +72,10 @@
   async function startQuiz() {
     var roll = SAN.cleanName($("#roll-input").value).toUpperCase();
     var code = SAN.cleanName($("#code-input").value).toUpperCase();
+    var fbWrap = $("#feedback-wrap");
+    var fbInput = $("#feedback-input");
+    var fbVisible = fbWrap && !fbWrap.classList.contains("is-hidden");
+    var feedback = fbInput ? fbInput.value.trim() : "";
 
     if (!ROLL_RE.test(roll)) {
       $("#name-err").textContent = "Roll Number: Please enter a valid roll number.";
@@ -87,23 +91,40 @@
       $("#code-input").focus();
       return;
     }
+    if (fbVisible && feedback.length < 10) {
+      $("#name-err").textContent = "Please explain why you are attempting again (at least 10 characters).";
+      fbInput.classList.add("field-err");
+      fbInput.setAttribute("aria-invalid", "true");
+      fbInput.focus();
+      return;
+    }
 
     $("#name-err").textContent = "";
     $("#roll-input").classList.remove("field-err");
     $("#roll-input").removeAttribute("aria-invalid");
     $("#code-input").classList.remove("field-err");
     $("#code-input").removeAttribute("aria-invalid");
+    if (fbInput) {
+      fbInput.classList.remove("field-err");
+      fbInput.removeAttribute("aria-invalid");
+    }
     $("#start-btn").disabled = true;
     $("#start-btn").textContent = "Verifying access code…";
 
     try {
-      var data = await API.startQuiz(roll, code);
+      var data = await API.startQuiz(roll, code, fbVisible ? feedback : undefined);
       var questions = data.questions || [];
       if (!questions.length) throw new Error("no_questions");
+
+      var playPill = $(".play-pill");
+      if (playPill && data.attemptNumber) {
+        playPill.textContent = "Maths Club · Attempt " + data.attemptNumber + " of " + (data.maxAttempts || 2);
+      }
 
       state = {
         name: data.name || roll,
         rollNumber: data.rollNumber || roll,
+        attemptNumber: data.attemptNumber || 1,
         questions: questions,
         idx: 0,
         ms: 0,
@@ -117,10 +138,14 @@
       show("#screen-question");
       renderQuestion();
     } catch (err) {
-      if (err && err.code === "event_closed") {
-        $("#name-err").textContent = "The quiz window is closed (Tue 22 Dec 2026, 10:00 AM – 8:00 PM IST).";
+      if (err && err.code === "reattempt_feedback_required") {
+        if (fbWrap) fbWrap.classList.remove("is-hidden");
+        $("#name-err").textContent = "Attempt 1 is already recorded. Please enter your re-attempt feedback above to start your 2nd (final) attempt.";
+        if (fbInput) fbInput.focus();
+      } else if (err && err.code === "event_closed") {
+        $("#name-err").textContent = "The quiz window is currently closed.";
       } else if (err && err.code === "already_used") {
-        $("#name-err").textContent = "This one-time access code has already been used.";
+        $("#name-err").textContent = "Maximum attempts (2 of 2) have already been used for this access code.";
       } else if (err && err.code === "invalid_code") {
         $("#name-err").textContent = "Invalid roll number or access code.";
       } else if (err && err.code === "rate_limited") {
@@ -130,7 +155,49 @@
       }
     } finally {
       $("#start-btn").disabled = false;
-      $("#start-btn").textContent = "Begin Quiz →";
+      $("#start-btn").textContent = (fbWrap && !fbWrap.classList.contains("is-hidden"))
+        ? "Start Attempt 2 →"
+        : "Begin Quiz →";
+    }
+  }
+
+  async function recoverAccessCode() {
+    var roll = SAN.cleanName($("#rec-roll").value).toUpperCase();
+    var name = SAN.cleanName($("#rec-name").value);
+    var errEl = $("#rec-err");
+    var okEl = $("#rec-ok");
+    errEl.textContent = "";
+    okEl.classList.add("is-hidden");
+    okEl.textContent = "";
+
+    if (!ROLL_RE.test(roll)) {
+      errEl.textContent = "Please enter a valid Roll Number.";
+      $("#rec-roll").focus();
+      return;
+    }
+    if (!name) {
+      errEl.textContent = "Please enter your registered Student Name.";
+      $("#rec-name").focus();
+      return;
+    }
+
+    $("#rec-btn").disabled = true;
+    $("#rec-btn").textContent = "Searching…";
+    try {
+      var res = await API.recoverCode(roll, name);
+      $("#roll-input").value = res.rollNumber;
+      $("#code-input").value = res.code;
+      okEl.textContent = "Code found: " + res.code + " (" + res.attemptsUsed + "/" + res.maxAttempts + " attempts used). Auto-filled above!";
+      okEl.classList.remove("is-hidden");
+    } catch (err) {
+      if (err && err.code === "rate_limited") {
+        errEl.textContent = "Too many recovery requests — please wait a minute.";
+      } else {
+        errEl.textContent = "No matching registration found for that Roll Number and Name.";
+      }
+    } finally {
+      $("#rec-btn").disabled = false;
+      $("#rec-btn").textContent = "Find My Access Code";
     }
   }
 
@@ -441,6 +508,20 @@
   });
 
   $("#start-btn").onclick = startQuiz;
+  if ($("#forgot-toggle")) {
+    $("#forgot-toggle").onclick = function () {
+      $("#recover-panel").classList.toggle("is-hidden");
+      if (!$("#recover-panel").classList.contains("is-hidden")) {
+        if ($("#roll-input").value && !$("#rec-roll").value) {
+          $("#rec-roll").value = $("#roll-input").value;
+        }
+        $("#rec-roll").focus();
+      }
+    };
+  }
+  if ($("#rec-btn")) {
+    $("#rec-btn").onclick = recoverAccessCode;
+  }
   $("#roll-input").addEventListener("input", function () {
     $("#roll-input").classList.remove("field-err");
     $("#roll-input").removeAttribute("aria-invalid");

@@ -19,10 +19,17 @@ export interface LeaderboardStore {
   top(n: number): Promise<LeaderboardEntry[]>;
   markUsed(jti: string): Promise<boolean>;
   registerStudent(reg: StudentRegistration): Promise<{ ok: true } | { ok: false; reason: "duplicate_roll" }>;
+  getRegistrationByRoll(rollNumber: string): Promise<StudentRegistration | null>;
+  getCodeAttemptsUsed(code: string): Promise<number>;
+  recordAttemptCompleted(code: string, attemptNumber: number): Promise<void>;
   redeemAccessCode(
     rollNumber: string,
-    code: string
-  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "already_used" }>;
+    code: string,
+    reattemptFeedback?: string
+  ): Promise<
+    | { ok: true; name: string; attemptNumber: 1 | 2 }
+    | { ok: false; reason: "invalid_code" | "reattempt_feedback_required" | "max_attempts_reached" }
+  >;
 }
 
 const SCORE_SCALE = 1e13;
@@ -76,10 +83,36 @@ export class RedisStore implements LeaderboardStore {
     return { ok: true };
   }
 
+  async getRegistrationByRoll(rollNumber: string): Promise<StudentRegistration | null> {
+    const raw = await this.redis.get<unknown>(`reg:roll:${rollNumber}`);
+    if (!raw) return null;
+    return typeof raw === "string" ? (JSON.parse(raw) as StudentRegistration) : (raw as StudentRegistration);
+  }
+
+  async getCodeAttemptsUsed(code: string): Promise<number> {
+    const countRaw = await this.redis.get<unknown>(`attempts:${code}`);
+    if (countRaw !== null && countRaw !== undefined) {
+      const n = Number(countRaw);
+      if (Number.isFinite(n) && n >= 0) return n;
+    }
+    const legacyUsed = await this.redis.get<unknown>(`usedcode:${code}`);
+    return legacyUsed ? 1 : 0;
+  }
+
+  async recordAttemptCompleted(code: string, attemptNumber: number): Promise<void> {
+    const current = await this.getCodeAttemptsUsed(code);
+    const next = Math.max(current, attemptNumber);
+    await this.redis.set(`attempts:${code}`, String(next), { ex: LEADERBOARD_TTL_SEC });
+  }
+
   async redeemAccessCode(
     rollNumber: string,
-    code: string
-  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "already_used" }> {
+    code: string,
+    reattemptFeedback?: string
+  ): Promise<
+    | { ok: true; name: string; attemptNumber: 1 | 2 }
+    | { ok: false; reason: "invalid_code" | "reattempt_feedback_required" | "max_attempts_reached" }
+  > {
     const raw = await this.redis.get<unknown>(`code:${code}`);
     if (!raw) {
       return { ok: false, reason: "invalid_code" };
@@ -89,15 +122,18 @@ export class RedisStore implements LeaderboardStore {
       return { ok: false, reason: "invalid_code" };
     }
 
-    const claimed = await this.redis.set(`usedcode:${code}`, "1", {
-      nx: true,
-      ex: LEADERBOARD_TTL_SEC,
-    });
-    if (claimed !== "OK") {
-      return { ok: false, reason: "already_used" };
+    const attemptsUsed = await this.getCodeAttemptsUsed(code);
+    if (attemptsUsed >= 2) {
+      return { ok: false, reason: "max_attempts_reached" };
+    }
+    if (attemptsUsed === 1) {
+      if (!reattemptFeedback || reattemptFeedback.trim().length < 10) {
+        return { ok: false, reason: "reattempt_feedback_required" };
+      }
+      return { ok: true, name: rec.name, attemptNumber: 2 };
     }
 
-    return { ok: true, name: rec.name };
+    return { ok: true, name: rec.name, attemptNumber: 1 };
   }
 
   async stageAttempt(rec: AttemptRecord): Promise<void> {
@@ -178,7 +214,7 @@ export class RedisStore implements LeaderboardStore {
 export class InMemoryStore implements LeaderboardStore {
   private registrations = new Map<string, StudentRegistration>();
   private codes = new Map<string, AccessCodeRecord>();
-  private usedCodes = new Set<string>();
+  private codeAttempts = new Map<string, number>();
   private attempts = new Map<string, AttemptRecord>();
   private used = new Set<string>();
   private board = new Map<string, { composite: number; entry: LeaderboardEntry }>();
@@ -201,19 +237,43 @@ export class InMemoryStore implements LeaderboardStore {
     return { ok: true };
   }
 
+  async getRegistrationByRoll(rollNumber: string): Promise<StudentRegistration | null> {
+    const reg = this.registrations.get(rollNumber);
+    return reg ? structuredClone(reg) : null;
+  }
+
+  async getCodeAttemptsUsed(code: string): Promise<number> {
+    return this.codeAttempts.get(code) ?? 0;
+  }
+
+  async recordAttemptCompleted(code: string, attemptNumber: number): Promise<void> {
+    const current = this.codeAttempts.get(code) ?? 0;
+    this.codeAttempts.set(code, Math.max(current, attemptNumber));
+  }
+
   async redeemAccessCode(
     rollNumber: string,
-    code: string
-  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "already_used" }> {
+    code: string,
+    reattemptFeedback?: string
+  ): Promise<
+    | { ok: true; name: string; attemptNumber: 1 | 2 }
+    | { ok: false; reason: "invalid_code" | "reattempt_feedback_required" | "max_attempts_reached" }
+  > {
     const rec = this.codes.get(code);
     if (!rec || rec.rollNumber !== rollNumber) {
       return { ok: false, reason: "invalid_code" };
     }
-    if (this.usedCodes.has(code)) {
-      return { ok: false, reason: "already_used" };
+    const attemptsUsed = this.codeAttempts.get(code) ?? 0;
+    if (attemptsUsed >= 2) {
+      return { ok: false, reason: "max_attempts_reached" };
     }
-    this.usedCodes.add(code);
-    return { ok: true, name: rec.name };
+    if (attemptsUsed === 1) {
+      if (!reattemptFeedback || reattemptFeedback.trim().length < 10) {
+        return { ok: false, reason: "reattempt_feedback_required" };
+      }
+      return { ok: true, name: rec.name, attemptNumber: 2 };
+    }
+    return { ok: true, name: rec.name, attemptNumber: 1 };
   }
 
   async stageAttempt(rec: AttemptRecord): Promise<void> {

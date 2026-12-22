@@ -47,6 +47,22 @@ export const StartRequestSchema = z.object({
     .refine((s) => ACCESS_CODE_REGEX.test(s), {
       message: "Invalid access code",
     }),
+  reattemptFeedback: z
+    .string()
+    .trim()
+    .min(10, "Please explain why you are attempting again (at least 10 characters)")
+    .max(300, "Feedback must be under 300 characters")
+    .optional(),
+});
+
+export const RecoverCodeRequestSchema = z.object({
+  rollNumber: z
+    .string()
+    .transform((s) => normalizeRollNumber(s))
+    .refine((s) => ROLL_NUMBER_REGEX.test(s), {
+      message: "Invalid roll number",
+    }),
+  name: z.string().trim().min(1).max(60),
 });
 
 export const CheckAnswerSchema = z.discriminatedUnion("kind", [
@@ -64,7 +80,7 @@ export const CheckAnswerSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const CheckRequestSchema = z.object({
-  qid: z.string().regex(/^[A-E][1-6]$/),
+  qid: z.string().regex(/^[A-E][1-8]$/),
   answer: CheckAnswerSchema,
 });
 

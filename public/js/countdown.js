@@ -20,14 +20,9 @@
   }
   function tick() {
     var now = new Date();
-    var target = now < START ? START : END;
+    var isUpcoming = now < START;
+    var target = isUpcoming ? START : END;
     var diff = target - now;
-    if (now >= START && now < END) {
-      el.d.textContent = "00"; el.h.textContent = "00"; el.m.textContent = "00"; el.s.textContent = "00";
-      setStatus("live", "🟢 Event Window Open");
-      el.label.innerHTML = "🟢 <b>The quiz window is OPEN right now</b> — closes at 8:00 PM IST today.";
-      return;
-    }
     if (diff <= 0) {
       el.d.textContent = "00"; el.h.textContent = "00"; el.m.textContent = "00"; el.s.textContent = "00";
       setStatus("closed", "🏁 Event Concluded");
@@ -35,15 +30,18 @@
       clearInterval(timer);
       return;
     }
-    setStatus("soon", "⏳ Upcoming Event");
     var s = Math.floor(diff / 1000);
     el.d.textContent = pad(Math.floor(s / 86400));
     el.h.textContent = pad(Math.floor(s % 86400 / 3600));
     el.m.textContent = pad(Math.floor(s % 3600 / 60));
     el.s.textContent = pad(s % 60);
-    el.label.textContent = now < START
-      ? "Until the quiz opens — Tue 22 Dec 2026, 10:00 AM IST"
-      : "Until the window closes — Tue 22 Dec 2026, 8:00 PM IST";
+    if (isUpcoming) {
+      setStatus("soon", "⏳ Upcoming Event");
+      el.label.textContent = "Until the quiz opens — Tue 22 Dec 2026, 10:00 AM IST";
+    } else {
+      setStatus("live", "🟢 Event Window Open · Closes In");
+      el.label.innerHTML = "🟢 <b>The quiz window is OPEN</b> — time remaining before event closes.";
+    }
   }
   var timer = setInterval(tick, 1000);
   tick();

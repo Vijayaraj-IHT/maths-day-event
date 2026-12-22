@@ -8,6 +8,8 @@ export interface ScoreSyncPayload {
   correct: number;
   totalMs: number;
   submittedAt: number;
+  attemptNumber?: 1 | 2;
+  reattemptFeedback?: string;
 }
 
 async function postToSheets(
@@ -69,5 +71,7 @@ export async function syncScoreToSheet(
     correct: scoreData.correct,
     totalMs: scoreData.totalMs,
     submittedAt: new Date(scoreData.submittedAt).toISOString(),
+    attemptNumber: scoreData.attemptNumber ?? 1,
+    reattemptFeedback: scoreData.reattemptFeedback || "",
   });
 }

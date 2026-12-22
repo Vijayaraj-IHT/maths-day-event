@@ -6,7 +6,7 @@ import type { AttemptAnswer, CheckAnswer } from "../lib/types.js";
 import { MAX_SCORE, TOTAL_QUESTIONS } from "../shared/constants.js";
 
 describe("scoring parity (V2.1 CSV)", () => {
-  it("has 23 questions, 12 images, and no answer fields in public questions", () => {
+  it("has 30 questions, 12 images, and no answer fields in public questions", () => {
     expect(PUBLIC_QUESTIONS).toHaveLength(TOTAL_QUESTIONS);
     expect(Object.keys(ANSWER_KEY)).toHaveLength(TOTAL_QUESTIONS);
 
@@ -48,7 +48,7 @@ describe("scoring parity (V2.1 CSV)", () => {
     }
   });
 
-  it("sums all 23 correct answers to exactly 140 points", () => {
+  it("sums all 30 correct answers to exactly 192 points", () => {
     const answers: AttemptAnswer[] = Object.values(ANSWER_KEY).map((entry) => {
       const answer: CheckAnswer =
         entry.type === "numeric"

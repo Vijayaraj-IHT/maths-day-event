@@ -14,8 +14,8 @@ export const SECTIONS: Record<SectionId, SectionMeta> = {
   E: { name: "Bonus", points: 20, timeLimitSec: 60 },
 };
 
-export const TOTAL_QUESTIONS = 23;
-export const MAX_SCORE = 140;
+export const TOTAL_QUESTIONS = 30;
+export const MAX_SCORE = 192;
 export const MIN_TOTAL_MS = 60_000;
 export const MAX_TOTAL_MS = 1_000_000;
 

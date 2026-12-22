@@ -14,6 +14,11 @@
  *   J: Correct Count
  *   K: Total Time (ms)
  *   L: Submitted At
+ *   M: Attempt 2 Score
+ *   N: Attempt 2 Correct
+ *   O: Attempt 2 Time (ms)
+ *   P: Attempt 2 Submitted At
+ *   Q: Re-attempt Feedback
  */
 
 var SHEET_NAME = "Registrations";
@@ -30,6 +35,11 @@ var HEADERS = [
   "Correct Count",
   "Total Time (ms)",
   "Submitted At",
+  "Attempt 2 Score",
+  "Attempt 2 Correct",
+  "Attempt 2 Time (ms)",
+  "Attempt 2 Submitted At",
+  "Re-attempt Feedback",
 ];
 
 function getOrCreateSheet_() {
@@ -41,6 +51,8 @@ function getOrCreateSheet_() {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight("bold");
   }
   return sheet;
 }
@@ -95,6 +107,11 @@ function doPost(e) {
         "",
         "",
         "",
+        "",
+        "",
+        "",
+        "",
+        "",
       ]);
       return jsonResponse_({ ok: true, action: "register" });
     }
@@ -111,15 +128,28 @@ function doPost(e) {
           var rowCode = String(rows[r][7]).trim().toUpperCase();
           if (rowRoll === targetRoll && (!targetCode || rowCode === targetCode)) {
             var sheetRow = r + 2;
-            sheet.getRange(sheetRow, 9, 1, 4).setValues([
-              [
-                payload.score,
-                payload.correct,
-                payload.totalMs,
-                payload.submittedAt || new Date().toISOString(),
-              ],
-            ]);
-            return jsonResponse_({ ok: true, action: "score", row: sheetRow });
+            var attemptNum = Number(payload.attemptNumber || 1);
+            if (attemptNum >= 2) {
+              sheet.getRange(sheetRow, 13, 1, 5).setValues([
+                [
+                  payload.score,
+                  payload.correct,
+                  payload.totalMs,
+                  payload.submittedAt || new Date().toISOString(),
+                  payload.reattemptFeedback || "",
+                ],
+              ]);
+            } else {
+              sheet.getRange(sheetRow, 9, 1, 4).setValues([
+                [
+                  payload.score,
+                  payload.correct,
+                  payload.totalMs,
+                  payload.submittedAt || new Date().toISOString(),
+                ],
+              ]);
+            }
+            return jsonResponse_({ ok: true, action: "score", attemptNumber: attemptNum, row: sheetRow });
           }
         }
       }

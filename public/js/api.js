@@ -59,10 +59,18 @@
         body: JSON.stringify(payload)
       });
     },
-    startQuiz: function (rollNumber, code) {
+    startQuiz: function (rollNumber, code, reattemptFeedback) {
+      var body = { rollNumber: rollNumber, code: code };
+      if (reattemptFeedback) body.reattemptFeedback = reattemptFeedback;
       return requestJson("/start", {
         method: "POST",
-        body: JSON.stringify({ rollNumber: rollNumber, code: code })
+        body: JSON.stringify(body)
+      });
+    },
+    recoverCode: function (rollNumber, name) {
+      return requestJson("/recover-code", {
+        method: "POST",
+        body: JSON.stringify({ rollNumber: rollNumber, name: name })
       });
     },
     checkAnswer: function (qid, answer) {

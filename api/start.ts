@@ -26,11 +26,18 @@ export const POST = withSecurity(
       return errorResponse("invalid_request", 400);
     }
 
-    const { rollNumber, code } = parsed.data;
+    const { rollNumber, code, reattemptFeedback } = parsed.data;
     const store = getRedisStore(cfg.upstashRedisRestUrl, cfg.upstashRedisRestToken);
-    const redeemed = await store.redeemAccessCode(rollNumber, code);
+    const redeemed = await store.redeemAccessCode(rollNumber, code, reattemptFeedback);
     if (!redeemed.ok) {
-      return errorResponse(redeemed.reason, 403);
+      if (redeemed.reason === "reattempt_feedback_required") {
+        return jsonResponse(
+          { error: "reattempt_feedback_required", requiresFeedback: true },
+          403
+        );
+      }
+      const codeErr = redeemed.reason === "max_attempts_reached" ? "already_used" : "invalid_code";
+      return errorResponse(codeErr, 403);
     }
 
     const record: AttemptRecord = {
@@ -38,6 +45,8 @@ export const POST = withSecurity(
       rollNumber,
       name: redeemed.name,
       accessCode: code,
+      attemptNumber: redeemed.attemptNumber,
+      reattemptFeedback: redeemed.attemptNumber === 2 ? reattemptFeedback : undefined,
       startedAt: Date.now(),
       answers: [],
     };
@@ -50,6 +59,8 @@ export const POST = withSecurity(
       {
         name: redeemed.name,
         rollNumber,
+        attemptNumber: redeemed.attemptNumber,
+        maxAttempts: 2,
         questions: PUBLIC_QUESTIONS,
       },
       200,
