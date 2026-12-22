@@ -80,7 +80,7 @@ export const CheckAnswerSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const CheckRequestSchema = z.object({
-  qid: z.string().regex(/^[A-E][1-8]$/),
+  qid: z.string().regex(/^[A-E](?:[1-9]|10)$/),
   answer: CheckAnswerSchema,
 });
 
