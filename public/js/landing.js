@@ -18,7 +18,7 @@
     }
     if (val === 13) {
       teaserMsg.className = "teaser-msg ok";
-      teaserMsg.textContent = "Spot on! 5 + 8 = 13 (Fibonacci sequence). Ready for all 23!";
+      teaserMsg.textContent = "Spot on! 5 + 8 = 13 (Fibonacci sequence). Ready for all 30!";
     } else {
       teaserMsg.className = "teaser-msg bad";
       teaserMsg.textContent = "Not quite — add the previous two terms together and try again.";
