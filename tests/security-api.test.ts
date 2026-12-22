@@ -198,4 +198,36 @@ describe("InMemoryStore retry & recovery flow", () => {
     const a3 = await store.redeemAccessCode("24CSE042", "A7K9P2QX", "Trying a third time");
     expect(a3).toEqual({ ok: false, reason: "max_attempts_reached" });
   });
+
+  it("enforces Round 1 completion before allowing Round 2, and allows Round 2 once", async () => {
+    const store = new InMemoryStore();
+    await store.registerStudent({
+      name: "Priya S",
+      rollNumber: "24ECE019",
+      year: "II",
+      department: "ECE",
+      section: "B",
+      attending: "Yes",
+      accessCode: "B8M4Q7RZ",
+      registeredAt: Date.now(),
+    });
+
+    // Blocked before Round 1 attempt is completed
+    const beforeR1 = await store.redeemRound2AccessCode("24ECE019", "B8M4Q7RZ");
+    expect(beforeR1).toEqual({ ok: false, reason: "round1_required" });
+
+    // Complete Round 1 Attempt 1
+    const r1Start = await store.redeemAccessCode("24ECE019", "B8M4Q7RZ");
+    expect(r1Start).toEqual({ ok: true, name: "Priya S", attemptNumber: 1 });
+    await store.recordAttemptCompleted("B8M4Q7RZ", 1);
+
+    // Round 2 now allowed once
+    const r2Ok = await store.redeemRound2AccessCode("24ECE019", "B8M4Q7RZ");
+    expect(r2Ok).toEqual({ ok: true, name: "Priya S" });
+    await store.recordRound2Completed("B8M4Q7RZ");
+
+    // Second Round 2 attempt is blocked
+    const r2Again = await store.redeemRound2AccessCode("24ECE019", "B8M4Q7RZ");
+    expect(r2Again).toEqual({ ok: false, reason: "already_used" });
+  });
 });

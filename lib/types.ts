@@ -50,6 +50,7 @@ export interface AttemptRecord {
   rollNumber?: string;
   name?: string;
   accessCode?: string;
+  round?: 1 | 2;
   attemptNumber?: 1 | 2;
   reattemptFeedback?: string;
   startedAt: number;

@@ -3,7 +3,9 @@ import { ANSWER_KEY } from "../lib/answer-key.js";
 import { PUBLIC_QUESTIONS } from "../lib/questions-public.js";
 import { evaluateAnswer, scoreAttempt } from "../lib/scoring.js";
 import type { AttemptAnswer, CheckAnswer } from "../lib/types.js";
-import { MAX_SCORE, TOTAL_QUESTIONS } from "../shared/constants.js";
+import { MAX_SCORE, ROUND2_MAX_SCORE, ROUND2_TOTAL_QUESTIONS, TOTAL_QUESTIONS } from "../shared/constants.js";
+import { ROUND2_ANSWER_KEY } from "../lib/round2-answer-key.js";
+import { ROUND2_PUBLIC_QUESTIONS } from "../lib/round2-questions.js";
 
 describe("scoring parity (V2.1 CSV)", () => {
   it("has 40 questions, 12 images, and no answer fields in public questions", () => {
@@ -80,5 +82,39 @@ describe("scoring parity (V2.1 CSV)", () => {
     });
     expect(result.correct).toBe(1);
     expect(result.score).toBe(20);
+  });
+});
+
+describe("Round 2 scoring parity", () => {
+  it("has 15 public questions with no answer fields and sums all-correct to 150", () => {
+    expect(ROUND2_PUBLIC_QUESTIONS).toHaveLength(ROUND2_TOTAL_QUESTIONS);
+    expect(Object.keys(ROUND2_ANSWER_KEY)).toHaveLength(ROUND2_TOTAL_QUESTIONS);
+
+    for (const q of ROUND2_PUBLIC_QUESTIONS) {
+      expect("correctOptionId" in q).toBe(false);
+      expect("correctValue" in q).toBe(false);
+      expect("feedback" in q).toBe(false);
+    }
+
+    const answers: AttemptAnswer[] = Object.values(ROUND2_ANSWER_KEY).map((entry) => {
+      const answer: CheckAnswer =
+        entry.type === "numeric"
+          ? { kind: "value", value: entry.correctValue! }
+          : { kind: "option", optionId: entry.correctOptionId! };
+      return { qid: entry.qid, answer, correct: true };
+    });
+
+    const result = scoreAttempt(
+      {
+        jti: "round2-test",
+        startedAt: Date.now(),
+        answers,
+        round: 2,
+      },
+      ROUND2_ANSWER_KEY
+    );
+
+    expect(result.correct).toBe(ROUND2_TOTAL_QUESTIONS);
+    expect(result.score).toBe(ROUND2_MAX_SCORE);
   });
 });

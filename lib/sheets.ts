@@ -75,3 +75,19 @@ export async function syncScoreToSheet(
     reattemptFeedback: scoreData.reattemptFeedback || "",
   });
 }
+
+export async function syncRound2ScoreToSheet(
+  cfg: Pick<AppConfig, "sheetsWebhookUrl" | "sheetsSecret">,
+  scoreData: ScoreSyncPayload & { name: string }
+): Promise<boolean> {
+  return postToSheets(cfg, {
+    action: "round2_score",
+    rollNumber: scoreData.rollNumber,
+    name: scoreData.name,
+    accessCode: scoreData.accessCode,
+    score: scoreData.score,
+    correct: scoreData.correct,
+    totalMs: scoreData.totalMs,
+    submittedAt: new Date(scoreData.submittedAt).toISOString(),
+  });
+}

@@ -5,13 +5,15 @@
   var $ = function (s) { return document.querySelector(s); };
   var SAN = window.QUIZ_SANITIZE;
   var API = window.QUIZ_API;
+  var ROUND = document.body && document.body.dataset.round === "2" ? 2 : 1;
 
   var SECTION_META = {
     A: { name: "Visual Teasers" },
     B: { name: "Graph Tricks" },
     C: { name: "Number Teasers" },
     D: { name: "Riddle Round" },
-    E: { name: "Grand Bonus" }
+    E: { name: "Grand Bonus" },
+    R: { name: "Round 2 · Grand Finale" }
   };
 
   var KEYS = ["1", "2", "3", "4"];
@@ -112,12 +114,16 @@
     $("#start-btn").textContent = "Verifying access code…";
 
     try {
-      var data = await API.startQuiz(roll, code, fbVisible ? feedback : undefined);
+      var data = ROUND === 2
+        ? await API.startRound2(roll, code)
+        : await API.startQuiz(roll, code, fbVisible ? feedback : undefined);
       var questions = data.questions || [];
       if (!questions.length) throw new Error("no_questions");
 
       var playPill = $(".play-pill");
-      if (playPill && data.attemptNumber) {
+      if (playPill && ROUND === 2) {
+        playPill.textContent = "Maths Club · Round 2";
+      } else if (playPill && data.attemptNumber) {
         playPill.textContent = "Maths Club · Attempt " + data.attemptNumber + " of " + (data.maxAttempts || 2);
       }
 
@@ -138,14 +144,20 @@
       show("#screen-question");
       renderQuestion();
     } catch (err) {
-      if (err && err.code === "reattempt_feedback_required") {
+      if (err && err.code === "round1_required") {
+        $("#name-err").textContent = "Round 1 completion required: you must attempt the previous quiz (Round 1) before entering Round 2.";
+      } else if (err && err.code === "round2_closed") {
+        $("#name-err").textContent = "Round 2 is currently closed. It is open on Wed 23 Dec 2026, 10:00 AM – 8:00 PM IST.";
+      } else if (err && err.code === "reattempt_feedback_required") {
         if (fbWrap) fbWrap.classList.remove("is-hidden");
         $("#name-err").textContent = "Attempt 1 is already recorded. Please enter your re-attempt feedback above to start your 2nd (final) attempt.";
         if (fbInput) fbInput.focus();
       } else if (err && err.code === "event_closed") {
         $("#name-err").textContent = "The quiz window is currently closed.";
       } else if (err && err.code === "already_used") {
-        $("#name-err").textContent = "Maximum attempts (2 of 2) have already been used for this access code.";
+        $("#name-err").textContent = ROUND === 2
+          ? "Round 2 has already been completed for this access code."
+          : "Maximum attempts (2 of 2) have already been used for this access code.";
       } else if (err && err.code === "invalid_code") {
         $("#name-err").textContent = "Invalid roll number or access code.";
       } else if (err && err.code === "rate_limited") {
@@ -157,7 +169,7 @@
       $("#start-btn").disabled = false;
       $("#start-btn").textContent = (fbWrap && !fbWrap.classList.contains("is-hidden"))
         ? "Start Attempt 2 →"
-        : "Begin Quiz →";
+        : (ROUND === 2 ? "Enter Round 2 →" : "Begin Quiz →");
     }
   }
 

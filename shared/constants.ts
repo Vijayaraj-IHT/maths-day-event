@@ -16,6 +16,10 @@ export const SECTIONS: Record<SectionId, SectionMeta> = {
 
 export const TOTAL_QUESTIONS = 40;
 export const MAX_SCORE = 276;
+export const ROUND2_TOTAL_QUESTIONS = 15;
+export const ROUND2_MAX_SCORE = 150;
+export const ROUND2_START_ISO = "2026-12-23T10:00:00+05:30";
+export const ROUND2_END_ISO = "2026-12-23T20:00:00+05:30";
 export const MIN_TOTAL_MS = 60_000;
 export const MAX_TOTAL_MS = 1_000_000;
 

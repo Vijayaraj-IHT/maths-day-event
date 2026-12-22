@@ -157,6 +157,35 @@ function doPost(e) {
       return jsonResponse_({ ok: false, error: "student_row_not_found" });
     }
 
+    if (action === "round2_score") {
+      var r2Sheet = ss.getSheetByName("Round 2") || ss.insertSheet("Round 2");
+      if (r2Sheet.getLastRow() === 0) {
+        r2Sheet.appendRow([
+          "Timestamp",
+          "Roll Number",
+          "Student Name",
+          "Access Code",
+          "Round 2 Score",
+          "Round 2 Correct",
+          "Total Time (ms)",
+          "Submitted At",
+        ]);
+        r2Sheet.getRange(1, 1, 1, 8).setFontWeight("bold");
+        r2Sheet.setFrozenRows(1);
+      }
+      r2Sheet.appendRow([
+        new Date(),
+        String(payload.rollNumber || "").trim().toUpperCase(),
+        String(payload.name || "").trim(),
+        String(payload.accessCode || "").trim().toUpperCase(),
+        payload.score,
+        payload.correct,
+        payload.totalMs,
+        payload.submittedAt || new Date().toISOString(),
+      ]);
+      return jsonResponse_({ ok: true, action: "round2_score" });
+    }
+
     return jsonResponse_({ ok: false, error: "unknown_action" });
   } finally {
     lock.releaseLock();

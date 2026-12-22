@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 2 — Maths Day Brain-Teaser Edition | Maths Club, Mepco Schlenk</title>
+<link rel="stylesheet" href="css/quiz.css">
+</head>
+<body data-round="2">
+
+<div class="orbs-layer" aria-hidden="true">
+  <div class="orb orb-pi"><span class="orb-sym">π</span></div>
+  <div class="orb orb-sigma"><span class="orb-sym">Σ</span></div>
+  <div class="orb orb-inf"><span class="orb-sym">∞</span></div>
+  <span class="sparkle sp-1"></span>
+  <span class="sparkle sp-2"></span>
+  <span class="sparkle sp-3"></span>
+</div>
+
+<header class="quiz-header">
+  <div class="wrap header-row">
+    <a class="logo-lockup" href="index.html">
+      <span class="oval-emblem" aria-hidden="true">M</span>
+      <span class="lockup-text">
+        <span class="lockup-title">MEPCO SCHLENK</span>
+        <span class="lockup-sub">MEPCO SCHLENK ENGINEERING COLLEGE</span>
+      </span>
+    </a>
+    <div class="header-right">
+      <div class="nav-crests">
+        <img class="nav-crest" src="images/mepco-logo.jpg" alt="Mepco Schlenk Engineering College crest">
+        <img class="nav-crest" src="images/maths-club-logo.jpg" alt="Maths Club MSEC crest">
+      </div>
+      <span class="play-pill">Maths Club · Round 2</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SCREEN 1: ROUND 2 ACCESS GATE -->
+  <section class="screen active" id="screen-start">
+    <div class="wrap gate-wrap">
+      <span class="eyebrow-pill">Maths Day Event · Round 2 (23 Dec 2026)</span>
+      <h1 class="gate-title">Ready for Round 2?</h1>
+      <p class="gate-sub">Only participants who have already attempted Round 1 may enter Round 2 (Wed 23 Dec 2026, 10:00 AM – 8:00 PM IST). Enter your Roll Number and your existing 8-character access code.</p>
+
+      <div class="glass-card">
+        <div class="field">
+          <label for="roll-input">Roll Number</label>
+          <input type="text" id="roll-input" maxlength="20" placeholder="e.g. 24CSE042" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="code-input">8-Character Access Code (from Round 1)</label>
+          <input class="code-input" type="text" id="code-input" maxlength="8" placeholder="A7K9P2QX" autocomplete="off">
+          <div class="field-helper">Requires a completed Round 1 attempt · one Round 2 attempt per student · answers and marks stay private.</div>
+        </div>
+        <div class="inline-err" id="name-err" role="alert" aria-live="polite"></div>
+        <button class="lav-btn full" id="start-btn" type="button">Enter Round 2 →</button>
+        <div class="gate-links">
+          <button type="button" class="link-btn" id="forgot-toggle">Forgot your 8-character code?</button>
+          <span aria-hidden="true">·</span>
+          <a href="quiz.html">Play Round 1 first</a>
+          <span aria-hidden="true">·</span>
+          <a href="index.html">← Back to event info</a>
+        </div>
+        <div class="recover-panel is-hidden" id="recover-panel">
+          <div class="recover-title">Recover your 8-character access code</div>
+          <div class="field">
+            <label for="rec-roll">Roll Number</label>
+            <input type="text" id="rec-roll" maxlength="20" placeholder="e.g. 24CSE042" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="rec-name">Registered Student Name</label>
+            <input type="text" id="rec-name" maxlength="60" placeholder="Exact name used during registration" autocomplete="off">
+          </div>
+          <div class="inline-err" id="rec-err" role="alert" aria-live="polite"></div>
+          <div class="recover-ok is-hidden" id="rec-ok" aria-live="polite"></div>
+          <button class="lav-btn ghost full" id="rec-btn" type="button">Find My Access Code</button>
+        </div>
+      </div>
+
+      <div class="gate-pills" aria-label="Round 2 rules">
+        <span>15 Questions</span>
+        <span>45–60s each</span>
+        <span>Round 1 Required</span>
+        <span>No calculators</span>
+        <span>Unanswered = 0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: QUESTION SCREEN -->
+  <section class="screen" id="screen-question">
+    <div class="wrap q-stage">
+      <div class="q-topbar">
+        <div class="q-meta-col">
+          <div class="q-meta-row">
+            <span class="section-pill" id="q-sec">Round 2 · Grand Finale</span>
+            <span class="q-counter" id="q-count">1 / 15</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="timer-ring" id="timer-ring" aria-label="Question timer">
+          <svg class="timer-svg" viewBox="0 0 74 74" aria-hidden="true">
+            <circle class="timer-bg" cx="37" cy="37" r="32"></circle>
+            <circle class="timer-arc" id="timer-arc" cx="37" cy="37" r="32" stroke-dasharray="201.06" stroke-dashoffset="0"></circle>
+          </svg>
+          <span class="timer-sec" id="timer-sec">45s</span>
+        </div>
+      </div>
+
+      <div class="q-grid" id="q-grid">
+        <div>
+          <h2 class="q-prompt" id="q-text"></h2>
+          <div class="answers-grid" id="answers"></div>
+
+          <div class="numeric-box is-hidden" id="numeric-box">
+            <input class="num-input" type="number" id="num-input" inputmode="numeric" placeholder="Enter the exact number">
+            <div class="num-helper">Enter the exact number — no units needed. Press Enter to submit.</div>
+            <button class="lav-btn" id="num-submit" type="button">Next Question →</button>
+          </div>
+
+          <div class="q-toast is-hidden" id="q-toast" role="status" aria-live="polite">
+            <span id="q-toast-text"></span>
+            <button class="toast-retry is-hidden" id="q-retry-btn" type="button">Retry ↻</button>
+          </div>
+        </div>
+
+        <figure class="diagram-card is-hidden" id="q-img-wrap">
+          <img id="q-img" alt="Question diagram" title="Click to enlarge diagram">
+          <figcaption class="diagram-caption" id="q-img-caption">Visual Teaser · Enter the exact number</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: ATTEMPT COMPLETE -->
+  <section class="screen" id="screen-results">
+    <div class="wrap results-wrap">
+      <div class="complete-orb" aria-hidden="true">π ✓</div>
+      <h1 class="results-title" id="r-title">Round 2 Completed!</h1>
+      <p class="results-sub" id="r-sub">Your Round 2 responses have been recorded. Correct answers and individual marks are kept private.</p>
+
+      <div class="stat-tiles">
+        <div class="stat-tile">
+          <b id="r-answered">15/15</b>
+          <span>Completed</span>
+        </div>
+        <div class="stat-tile">
+          <b id="r-time">0:00</b>
+          <span>Total time</span>
+        </div>
+      </div>
+
+      <div class="submit-status" id="r-status" role="status" aria-live="polite">
+        <span class="spinner" id="r-spinner" aria-hidden="true"></span>
+        <span id="r-status-text">Submitting attempt to server…</span>
+      </div>
+
+      <div class="results-actions">
+        <button type="button" class="lav-btn ghost is-hidden" id="retry-submit-btn">Retry Submission ↻</button>
+        <a class="lav-btn" href="index.html">Back to Home</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="img-modal is-hidden" id="img-modal" role="dialog" aria-modal="true" aria-label="Enlarged question diagram">
+  <img id="img-modal-pic" alt="Enlarged diagram">
+  <span class="img-modal-hint">Click anywhere or press Esc to close</span>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/sanitize.js"></script>
+<script src="js/api.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>

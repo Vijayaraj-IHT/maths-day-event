@@ -1,15 +1,19 @@
 import { ANSWER_KEY } from "./answer-key.js";
-import type { AttemptRecord, CheckAnswer } from "./types.js";
+import type { AnswerKeyEntry, AttemptRecord, CheckAnswer } from "./types.js";
 
 /** Evaluates a single answer against the server-only answer key. */
-export function evaluateAnswer(qid: string, answer: CheckAnswer): {
+export function evaluateAnswer(
+  qid: string,
+  answer: CheckAnswer,
+  answerKey: Record<string, AnswerKeyEntry> = ANSWER_KEY
+): {
   correct: boolean;
   points: number;
   feedback: string;
   correctOptionId?: string;
   correctValue?: number;
 } {
-  const entry = ANSWER_KEY[qid];
+  const entry = answerKey[qid];
   if (!entry) {
     throw new Error(`Unknown question id: ${qid}`);
   }
@@ -34,7 +38,10 @@ export function evaluateAnswer(qid: string, answer: CheckAnswer): {
  * Pure server-side scorer: recomputes total score and correct count from staged answers.
  * Deduplicates by qid so duplicate entries cannot inflate score.
  */
-export function scoreAttempt(rec: AttemptRecord): { score: number; correct: number } {
+export function scoreAttempt(
+  rec: AttemptRecord,
+  answerKey: Record<string, AnswerKeyEntry> = ANSWER_KEY
+): { score: number; correct: number } {
   const seen = new Set<string>();
   let score = 0;
   let correct = 0;
@@ -42,7 +49,7 @@ export function scoreAttempt(rec: AttemptRecord): { score: number; correct: numb
   for (const item of rec.answers) {
     if (seen.has(item.qid)) continue;
     seen.add(item.qid);
-    const res = evaluateAnswer(item.qid, item.answer);
+    const res = evaluateAnswer(item.qid, item.answer, answerKey);
     if (res.correct) {
       score += res.points;
       correct += 1;

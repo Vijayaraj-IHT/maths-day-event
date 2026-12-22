@@ -67,6 +67,12 @@
         body: JSON.stringify(body)
       });
     },
+    startRound2: function (rollNumber, code) {
+      return requestJson("/round2-start", {
+        method: "POST",
+        body: JSON.stringify({ rollNumber: rollNumber, code: code })
+      });
+    },
     recoverCode: function (rollNumber, name) {
       return requestJson("/recover-code", {
         method: "POST",

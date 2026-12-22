@@ -22,6 +22,12 @@ export interface LeaderboardStore {
   getRegistrationByRoll(rollNumber: string): Promise<StudentRegistration | null>;
   getCodeAttemptsUsed(code: string): Promise<number>;
   recordAttemptCompleted(code: string, attemptNumber: number): Promise<void>;
+  hasCompletedRound2(code: string): Promise<boolean>;
+  recordRound2Completed(code: string): Promise<void>;
+  redeemRound2AccessCode(
+    rollNumber: string,
+    code: string
+  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "round1_required" | "already_used" }>;
   redeemAccessCode(
     rollNumber: string,
     code: string,
@@ -103,6 +109,37 @@ export class RedisStore implements LeaderboardStore {
     const current = await this.getCodeAttemptsUsed(code);
     const next = Math.max(current, attemptNumber);
     await this.redis.set(`attempts:${code}`, String(next), { ex: LEADERBOARD_TTL_SEC });
+  }
+
+  async hasCompletedRound2(code: string): Promise<boolean> {
+    const val = await this.redis.get<unknown>(`r2used:${code}`);
+    return Boolean(val);
+  }
+
+  async recordRound2Completed(code: string): Promise<void> {
+    await this.redis.set(`r2used:${code}`, "1", { ex: LEADERBOARD_TTL_SEC });
+  }
+
+  async redeemRound2AccessCode(
+    rollNumber: string,
+    code: string
+  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "round1_required" | "already_used" }> {
+    const raw = await this.redis.get<unknown>(`code:${code}`);
+    if (!raw) {
+      return { ok: false, reason: "invalid_code" };
+    }
+    const rec = typeof raw === "string" ? (JSON.parse(raw) as AccessCodeRecord) : (raw as AccessCodeRecord);
+    if (rec.rollNumber !== rollNumber) {
+      return { ok: false, reason: "invalid_code" };
+    }
+    const attemptsUsed = await this.getCodeAttemptsUsed(code);
+    if (attemptsUsed < 1) {
+      return { ok: false, reason: "round1_required" };
+    }
+    if (await this.hasCompletedRound2(code)) {
+      return { ok: false, reason: "already_used" };
+    }
+    return { ok: true, name: rec.name };
   }
 
   async redeemAccessCode(
@@ -215,6 +252,7 @@ export class InMemoryStore implements LeaderboardStore {
   private registrations = new Map<string, StudentRegistration>();
   private codes = new Map<string, AccessCodeRecord>();
   private codeAttempts = new Map<string, number>();
+  private round2Used = new Set<string>();
   private attempts = new Map<string, AttemptRecord>();
   private used = new Set<string>();
   private board = new Map<string, { composite: number; entry: LeaderboardEntry }>();
@@ -249,6 +287,32 @@ export class InMemoryStore implements LeaderboardStore {
   async recordAttemptCompleted(code: string, attemptNumber: number): Promise<void> {
     const current = this.codeAttempts.get(code) ?? 0;
     this.codeAttempts.set(code, Math.max(current, attemptNumber));
+  }
+
+  async hasCompletedRound2(code: string): Promise<boolean> {
+    return this.round2Used.has(code);
+  }
+
+  async recordRound2Completed(code: string): Promise<void> {
+    this.round2Used.add(code);
+  }
+
+  async redeemRound2AccessCode(
+    rollNumber: string,
+    code: string
+  ): Promise<{ ok: true; name: string } | { ok: false; reason: "invalid_code" | "round1_required" | "already_used" }> {
+    const rec = this.codes.get(code);
+    if (!rec || rec.rollNumber !== rollNumber) {
+      return { ok: false, reason: "invalid_code" };
+    }
+    const attemptsUsed = this.codeAttempts.get(code) ?? 0;
+    if (attemptsUsed < 1) {
+      return { ok: false, reason: "round1_required" };
+    }
+    if (this.round2Used.has(code)) {
+      return { ok: false, reason: "already_used" };
+    }
+    return { ok: true, name: rec.name };
   }
 
   async redeemAccessCode(
